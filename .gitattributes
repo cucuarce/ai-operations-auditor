@@ -1,0 +1,4 @@
+# Los fixtures se verifican byte a byte: forzar LF en cualquier plataforma.
+*.jsonl text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf

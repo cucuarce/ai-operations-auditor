@@ -1,0 +1,20 @@
+{"schema_version":"1.0","event_id":"evt-exe-8001-started","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8001","agent_id":"support-triage-agent"}
+{"schema_version":"1.0","event_id":"evt-bad-json"
+[1, 2, 3]
+{"schema_version":"1.0","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8002","agent_id":"support-triage-agent"}
+{"schema_version":"1.0","event_id":"evt-naive","event_type":"execution.started","timestamp":"2026-10-03T09:00:00","execution_id":"exe-8003","agent_id":"support-triage-agent"}
+{"schema_version":"1.0","event_id":"evt-bad-status","event_type":"execution.finished","timestamp":"2026-10-03T09:00:01Z","execution_id":"exe-8001","status":"ok"}
+{"schema_version":"1.0","event_id":"evt-bad-type","event_type":"execution.paused","timestamp":"2026-10-03T09:00:01Z","execution_id":"exe-8001"}
+{"schema_version":"2.0","event_id":"evt-v2","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8004","agent_id":"support-triage-agent"}
+{"schema_version":"1.0","event_id":"evt-extra","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8005","agent_id":"support-triage-agent","prompt":"Resumí el ticket del cliente"}
+{"schema_version":"1.0","event_id":"evt-neg-tokens","event_type":"step.finished","timestamp":"2026-10-03T09:00:02Z","execution_id":"exe-8001","attempt_id":"exe-8001-a1","step_id":"exe-8001-a1-s1","step_kind":"llm_call","status":"succeeded","usage":{"input_tokens":-5}}
+{"schema_version":"1.0","event_id":"evt-ok-with-error","event_type":"execution.finished","timestamp":"2026-10-03T09:00:03Z","execution_id":"exe-8001","status":"succeeded","error":{"type":"timeout"}}
+{"schema_version":"1.0","event_id":"evt-two-subjects","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8006","agent_id":"support-triage-agent","workflow_id":"weekly-report-workflow"}
+{"schema_version":"1.0","event_id":"evt-no-tool","event_type":"step.started","timestamp":"2026-10-03T09:00:01Z","execution_id":"exe-8001","attempt_id":"exe-8001-a1","step_id":"exe-8001-a1-s2","step_kind":"tool_call"}
+{"schema_version":"1.0","event_id":"evt-dup-key","event_id":"evt-dup-key-2","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8007","agent_id":"support-triage-agent"}
+{"schema_version":"1.0","event_id":"evt-nan","event_type":"execution.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8008","agent_id":"support-triage-agent","metadata":{"score":NaN}}
+{"schema_version":"1.0","event_id":"evt-bad-retry","event_type":"attempt.started","timestamp":"2026-10-03T09:00:00Z","execution_id":"exe-8001","attempt_id":"exe-8001-a1","attempt_number":1,"retry_of_attempt_id":"exe-8001-a0"}
+
+{"schema_version":"1.0","event_id":"evt-exe-8001-finished","event_type":"execution.finished","timestamp":"2026-10-03T09:00:05Z","execution_id":"exe-8001","status":"failed"}
+{"schema_version":"1.0","event_id":"evt-str-tokens","event_type":"step.finished","timestamp":"2026-10-03T09:00:02Z","execution_id":"exe-8001","attempt_id":"exe-8001-a1","step_id":"exe-8001-a1-s3","step_kind":"llm_call","status":"succeeded","usage":{"input_tokens":"1200"}}
+{"schema_version":"1.0","event_id":"evt-bad-ts","event_type":"execution.started","timestamp":"yesterday","execution_id":"exe-8009","agent_id":"support-triage-agent"}

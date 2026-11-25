@@ -1,0 +1,5 @@
+{"schema_version": "1.0", "event_id": "evt-exe-0001-finished", "event_type": "execution.finished", "timestamp": "2026-10-01T08:01:57.309000Z", "execution_id": "exe-0001", "status": "failed", "error": {"type": "unknown"}}
+{"schema_version": "1.0", "event_id": "evt-exe-0002-finished-relog", "event_type": "execution.finished", "timestamp": "2026-10-01T08:07:25.135000Z", "execution_id": "exe-0002", "status": "failed"}
+{"schema_version": "1.0", "event_id": "evt-exe-0004-a1-s9-started", "event_type": "step.started", "timestamp": "2026-10-01T08:22:45.020000Z", "execution_id": "exe-0004", "attempt_id": "exe-0003-a1", "step_id": "exe-0004-a1-s9", "step_kind": "tool_call", "tool_name": "crm.lookup_contact"}
+{"schema_version": "1.0", "event_id": "evt-exe-9001-started", "event_type": "execution.started", "timestamp": "2026-10-02T10:00:00.000000Z", "execution_id": "exe-9001", "agent_id": "support-triage-agent"}
+{"schema_version": "1.0", "event_id": "evt-exe-9001-started", "event_type": "execution.started", "timestamp": "2026-10-02T10:00:00.000000Z", "execution_id": "exe-9001", "agent_id": "invoice-extractor-agent"}
