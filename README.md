@@ -4,8 +4,9 @@ Sistema de **observabilidad y auditoría offline** para ejecuciones de agentes d
 automatizaciones. Lee logs y trazas exportados, los valida contra un contrato de datos
 versionado y los persiste de forma idempotente y trazable para analizarlos.
 
-> **Estado: Etapa 1** — modelo de datos, ingesta y dataset reproducible.
-> El motor de métricas, la detección de patrones y las recomendaciones llegan en etapas siguientes.
+> **Estado: Etapa 2** — sobre el modelo de datos, la ingesta y el dataset de la Etapa 1, agrega
+> un motor de auditoría: métricas de confiabilidad y latencia, tokens, costos estimados con
+> cobertura explícita y hallazgos por reglas determinísticas.
 
 ## Qué analiza
 
@@ -22,7 +23,9 @@ versionado y los persiste de forma idempotente y trazable para analizarlos.
 - No se conecta a cuentas, APIs ni proveedores de LLM; sólo lee archivos JSONL locales.
 - No monitorea en tiempo real: trabaja sobre exports, offline.
 - **No inventa datos faltantes**: si no hay tokens, tiempo de fin o causa de error, queda `NULL`
-  y se reporta como tal. Tampoco estima costos (requiere una tabla de precios explícita, Etapa 2).
+  y se reporta como tal. Un costo sólo se estima con una tarifa explícita de la tabla local; lo
+  que no se puede calcular se informa como no calculable, nunca como 0.
+- No usa LLMs: los hallazgos y recomendaciones salen de reglas fijas y documentadas.
 - No almacena contenido de conversaciones (prompts, respuestas) ni datos personales: el contrato
   no tiene campos para eso y una política explícita filtra o rechaza lo sensible.
 
@@ -41,14 +44,22 @@ uv run audit validate data/fixtures/executions.jsonl   # valida sin escribir nad
 uv run audit ingest   data/fixtures/executions.jsonl   # importa a ./audit.db
 uv run audit ingest   data/fixtures/executions.jsonl   # re-importar: 0 nuevos, todo duplicado
 uv run audit summary                                   # conteos básicos
+uv run audit audit                                     # métricas, costos y hallazgos
 ```
 
-Opciones: `--db <ruta>` (o variable `AUDIT_DB`) y `ingest --strict` (todo-o-nada).
+Opciones:
+
+- `--db <ruta>` (o la variable `AUDIT_DB`).
+- `ingest --strict`: todo-o-nada.
+- `audit --out-dir <dir>`: por defecto `reports/`.
+- `audit --prices <tabla.json>`: por defecto `data/pricing/prices.json`.
+- `audit --quiet`.
 
 > En Windows con *Smart App Control* / *Application Control* activo, el ejecutable `audit.exe`
 > que genera uv puede ser bloqueado. La alternativa equivalente es `uv run python -m auditor …`.
 
-Códigos de salida: `0` sin problemas · `1` hubo líneas inválidas o conflictos · `2` error de uso.
+Códigos de salida: `0` sin problemas · `1` hubo líneas inválidas o conflictos (ingest/validate) ·
+`2` error de uso.
 
 Ejemplo (`ingest` de un archivo con conflictos, tras importar el dataset principal):
 
@@ -77,6 +88,35 @@ de datos sensibles y ejemplos. En resumen:
 - **Ejecución** → 1..N **intentos** (retries enlazados con `retry_of_attempt_id`) → 0..N **steps**.
 - En SQLite, `events` es la única fuente de verdad; `v_executions`, `v_attempts` y `v_steps` son
   vistas derivadas (latencia sólo cuando existen inicio y fin).
+
+## Auditoría
+
+Detalle completo, con método, umbrales y limitaciones, en
+**[docs/audit_engine.md](docs/audit_engine.md)**.
+
+| Área | Qué calcula | Cómo leerlo |
+|---|---|---|
+| Confiabilidad | ejecuciones por status (incluye `sin_cierre`), tasa de éxito, retries recuperados y agotados, attempts por ejecución, attempts y steps fallidos | toda tasa trae numerador y denominador; las ejecuciones sin cierre quedan fuera de la tasa y se cuentan aparte |
+| Errores | incidentes por tipo y código | un fallo cuenta una vez, en el nivel más profundo donde se observó. En el dataset hay 25 reportes de error en eventos y 11 incidentes |
+| Latencia | por ejecución; mín, p50, p95 y máx para todas, sin y con reintentos | sólo con inicio y fin observados; percentil por rango más cercano; p50 desde n ≥ 5 y p95 desde n ≥ 20 |
+| Tokens | entrada y salida conocidas, por proveedor/modelo y por resultado del attempt (incluye attempts fallidos) | lo conocido es una cota inferior si hay llamadas sin usage o con usage parcial |
+| Costo | costo por llamada con una tabla local versionada y su cobertura | **costo calculable + cobertura**, presentado como **simulado** si la tabla es ficticia; una llamada sin modelo, usage completo o tarifa vigente es "no calculable" |
+| Hallazgos | concentración de errores, fallos por herramienta, retries, ejecuciones lentas, alto consumo y registros incompletos | regla, métrica con denominador, IDs de evidencia, severidad con criterio y recomendación prudente; describen correlaciones, no causas |
+
+Resultado sobre el dataset sintético:
+
+- Tasa de éxito: 82,9 % (34/41), más 1 ejecución sin cierre.
+- 4 ejecuciones con retries: 2 recuperadas y 2 agotadas.
+- p50 de latencia: 3.914 ms (n = 41).
+- Costo simulado calculable: 0,391 USD, con tarifas ficticias (no es gasto real) y 87,5 % de
+  cobertura (42/48 llamadas).
+- 10 hallazgos: 1 alta, 6 media y 3 baja.
+
+El reporte se escribe como `reports/audit-<hash>.json` y `.md`. Es determinístico, y el nombre
+deriva del contenido, así que nunca pisa un reporte anterior.
+
+> La tabla [`data/pricing/prices.json`](data/pricing/prices.json) tiene **tarifas ficticias**
+> para los modelos ficticios del dataset. No hay precios reales ni consultas externas.
 
 ## Ingesta: garantías
 
@@ -122,10 +162,15 @@ src/auditor/
   storage.py    esquema SQLite y vistas derivadas
   ingest.py     parseo, validación, idempotencia y conflictos
   summary.py    conteos y chequeos de integridad
-  cli.py        comandos ingest / validate / summary
+  metrics.py    confiabilidad, incidentes y latencia
+  costs.py      tokens, tabla de precios y costo estimado
+  findings.py   reglas de hallazgos y umbrales
+  report.py     reporte JSON / Markdown
+  cli.py        comandos ingest / validate / summary / audit
   fixtures.py   generador determinístico del dataset
 data/fixtures/  dataset sintético versionado
-docs/           contrato de datos
+data/pricing/   tabla local de precios (ficticia)
+docs/           contrato de datos y motor de auditoría
 tests/          pytest
 ```
 
@@ -138,7 +183,7 @@ uv run ruff check . && uv run ruff format --check .
 
 ## Roadmap
 
-- **Etapa 1 (actual)**: contrato de datos, ingesta, dataset.
-- **Etapa 2**: motor de métricas (tasas de éxito, latencias p50/p95, retries, tokens, costos con
-  tabla de precios explícita) y detección de patrones de fallo.
-- Etapas posteriores: recomendaciones fundamentadas en evidencia y visualización.
+- **Etapa 1**: contrato de datos, ingesta, dataset.
+- **Etapa 2 (actual)**: motor de auditoría, con métricas, costos con cobertura y hallazgos con
+  evidencia.
+- Etapas posteriores: visualización.

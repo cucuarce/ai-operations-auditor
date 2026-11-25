@@ -1,4 +1,5 @@
-"""CLI `audit`: ingest, validate y summary. Sólo lee archivos locales y una base SQLite local."""
+"""CLI `audit`: ingest, validate, summary y audit. Sólo lee archivos locales y una base SQLite
+local; no consulta servicios externos."""
 
 from __future__ import annotations
 
@@ -7,12 +8,12 @@ from typing import Annotated
 
 import typer
 
-from auditor import storage
+from auditor import costs, report, storage
 from auditor.ingest import IngestReport, ingest_file, validate_file
 from auditor.summary import collect_summary
 
 app = typer.Typer(
-    help="AI Operations Auditor: auditoría offline de ejecuciones de agentes (Etapa 1).",
+    help="AI Operations Auditor: auditoría offline de ejecuciones de agentes.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -105,7 +106,7 @@ def _section(title: str, data: dict[str, int], indent: str = "  ") -> None:
 
 @app.command()
 def summary(db: DbOption = Path("audit.db")) -> None:
-    """Conteos básicos de lo ingerido. Las métricas avanzadas llegan en la Etapa 2."""
+    """Conteos básicos de lo ingerido. Métricas, costos y hallazgos: comando `audit`."""
     if not db.exists():
         typer.echo(f"error: no existe la base {db}. Ejecutá primero 'audit ingest'.", err=True)
         raise typer.Exit(2)
@@ -136,6 +137,51 @@ def summary(db: DbOption = Path("audit.db")) -> None:
     _section("  conflictos registrados:", indent="    ", data=s.conflicts_by_kind)
     _section("  campos filtrados (regla):", indent="    ", data=s.redactions_by_rule)
     _section("  chequeos de integridad:", indent="    ", data=s.integrity)
+
+
+@app.command("audit")
+def audit_command(
+    db: DbOption = Path("audit.db"),
+    out_dir: Annotated[
+        Path, typer.Option("--out-dir", file_okay=False, help="Directorio de reportes.")
+    ] = Path("reports"),
+    prices: Annotated[
+        Path, typer.Option("--prices", dir_okay=False, help="Tabla local de precios (JSON).")
+    ] = costs.DEFAULT_PRICE_TABLE,
+    quiet: Annotated[bool, typer.Option(help="No imprimir el resumen Markdown.")] = False,
+) -> None:
+    """Calcula métricas, costos estimados y hallazgos; escribe un reporte JSON y uno Markdown."""
+    if not db.exists():
+        typer.echo(f"error: no existe la base {db}. Ejecutá primero 'audit ingest'.", err=True)
+        raise typer.Exit(2)
+    try:
+        table = costs.load_price_table(prices)
+    except FileNotFoundError:
+        typer.echo(f"error: no existe la tabla de precios {prices}.", err=True)
+        raise typer.Exit(2) from None
+    except ValueError as exc:
+        typer.echo(f"error: tabla de precios inválida ({prices}): {exc}", err=True)
+        raise typer.Exit(2) from None
+    try:
+        conn = storage.connect(db)
+    except storage.SchemaVersionError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    try:
+        result = report.build_report(conn, table)
+    finally:
+        conn.close()
+
+    try:
+        paths, created = report.write_report(result, out_dir)
+    except FileExistsError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    if not quiet:
+        typer.echo(report.render_markdown(result))
+    state = "escrito" if created else "sin cambios: ya existía un reporte idéntico"
+    for path in paths:
+        typer.echo(f"{state}: {path.as_posix()}")
 
 
 if __name__ == "__main__":

@@ -100,7 +100,8 @@ distintos archivos y en cualquier orden; ver `audit summary` → chequeos de int
   sí existe en los tres niveles y **no es aditiva entre niveles**: la de la ejecución incluye
   esperas entre retries y overhead, y los steps de un mismo intento podrían solaparse. Los
   errores también se repiten por nivel (un 429 puede figurar en step, attempt y execution).
-- No se calculan ni almacenan costos: requieren una tabla de precios versionada (Etapa 2).
+- Los costos no se almacenan: el motor de auditoría los estima al generar el reporte, con una
+  tabla de precios local versionada (ver [audit_engine.md](audit_engine.md) §4).
 
 ## 6. Política de datos sensibles
 

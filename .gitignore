@@ -16,6 +16,9 @@ dist/
 *.sqlite
 *.sqlite3
 
+# Reportes generados por `audit audit` (se regeneran de forma determinística)
+reports/
+
 # Artefactos temporales y de herramientas
 .coverage
 htmlcov/

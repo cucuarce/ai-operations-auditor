@@ -1,6 +1,7 @@
 """Conteos básicos y chequeos de integridad referencial.
 
-Sólo cuenta lo observado. Tasas, percentiles, costos y patrones de fallo pertenecen a la Etapa 2.
+Sólo cuenta lo observado. Tasas, percentiles, costos y hallazgos están en `metrics`, `costs`
+y `findings` (comando `audit`).
 """
 
 from __future__ import annotations

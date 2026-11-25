@@ -1,0 +1,35 @@
+{
+  "table_version": "2026-10-01.synthetic-1",
+  "currency": "USD",
+  "fictitious": true,
+  "notice": "Tarifas FICTICIAS para los modelos ficticios del dataset sintético. No representan precios reales de ningún proveedor. Para datos reales, reemplazar por tarifas verificadas con su fuente y fecha de vigencia.",
+  "prices": [
+    {
+      "provider": "provider-a",
+      "model": "model-a-small",
+      "effective_from": "2026-09-01T00:00:00Z",
+      "effective_to": null,
+      "input_per_million": "0.40",
+      "output_per_million": "1.60",
+      "source": "ficticio: tarifa de ejemplo para el dataset sintético"
+    },
+    {
+      "provider": "provider-a",
+      "model": "model-a-large",
+      "effective_from": "2026-09-01T00:00:00Z",
+      "effective_to": null,
+      "input_per_million": "3.00",
+      "output_per_million": "15.00",
+      "source": "ficticio: tarifa de ejemplo para el dataset sintético"
+    },
+    {
+      "provider": "provider-b",
+      "model": "model-b-medium",
+      "effective_from": "2026-09-01T00:00:00Z",
+      "effective_to": null,
+      "input_per_million": "1.00",
+      "output_per_million": "4.00",
+      "source": "ficticio: tarifa de ejemplo para el dataset sintético"
+    }
+  ]
+}
