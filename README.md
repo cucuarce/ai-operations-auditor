@@ -131,10 +131,20 @@ uv run --extra dashboard streamlit run --server.address 127.0.0.1 --browser.gath
 
 ## Capturas del dashboard
 
-*Pendiente.* Este repositorio todavía no incluye capturas: se agregarán sólo capturas reales del
-dashboard ejecutándose sobre el dataset sintético (en `docs/img/`), nunca mockups. Mientras tanto,
-[docs/dashboard.md](docs/dashboard.md) describe las cuatro vistas y `tests/test_dashboard.py`
-verifica con AppTest las cifras que muestra cada una.
+Capturas reales del dashboard local sobre el **dataset sintético** (las cifras son las de la
+tabla de resultados).
+
+**Estado operativo**: métricas de confiabilidad y estados.
+
+![Vista Estado operativo: 42 ejecuciones, tasa de éxito 82,9 %, retries recuperados y agotados, y ejecuciones por status](docs/img/dashboard_overview.png)
+
+**Incidentes y hallazgos**: diagnóstico y evidencia.
+
+![Vista Incidentes y hallazgos: hallazgos ordenados por severidad, con regla, métrica, denominador, recomendación y enlaces a las ejecuciones de evidencia](docs/img/dashboard_findings.png)
+
+**Execution Explorer**: `exe-0016`, tres intentos fallidos por HTTP 429.
+
+![Vista Execution Explorer de exe-0016: status failed, tres attempts encadenados por retry, todos con rate_limit 429](docs/img/dashboard_explorer.png)
 
 ## Tests
 
@@ -210,6 +220,6 @@ src/auditor/
 data/fixtures/  dataset sintético versionado (principal y casos borde)
 data/pricing/   tabla local de precios ficticia
 examples/       reporte de ejemplo generado del dataset sintético
-docs/           contrato de datos, motor de auditoría y dashboard
+docs/           contrato de datos, motor de auditoría, dashboard y capturas (img/)
 tests/          pytest
 ```
