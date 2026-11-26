@@ -1,5 +1,7 @@
 # AI Operations Auditor
 
+[![CI](https://github.com/cucuarce/ai-operations-auditor/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cucuarce/ai-operations-auditor/actions/workflows/ci.yml)
+
 **Auditoría offline y trazable de ejecuciones de agentes de IA y automatizaciones.** Convierte
 logs exportados en métricas de confiabilidad, latencia, tokens y costo, con un denominador
 explícito en cada tasa, incidentes sin doble conteo y hallazgos que llevan hasta los eventos que
