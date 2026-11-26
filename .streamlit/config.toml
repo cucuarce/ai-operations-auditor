@@ -1,0 +1,15 @@
+# Configuración local del dashboard. Streamlit la lee sólo si `streamlit run` se ejecuta desde la
+# raíz; por eso el comando documentado repite address y gatherUsageStats como flags explícitos.
+[browser]
+# Sin telemetría: Streamlit no envía estadísticas de uso a servicios externos.
+gatherUsageStats = false
+
+[server]
+# Sólo accesible desde esta máquina.
+address = "127.0.0.1"
+headless = true
+runOnSave = false
+fileWatcherType = "none"
+
+[client]
+toolbarMode = "minimal"

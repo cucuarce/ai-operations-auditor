@@ -12,6 +12,11 @@ dependencies = [
 [project.scripts]
 audit = "auditor.cli:app"
 
+[project.optional-dependencies]
+dashboard = [
+    "streamlit>=1.40,<2",
+]
+
 [dependency-groups]
 dev = [
     "pytest>=8",

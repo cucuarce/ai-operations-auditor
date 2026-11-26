@@ -35,3 +35,4 @@ Thumbs.db
 # Secretos (el proyecto no los usa; defensa preventiva)
 .env
 .env.*
+.streamlit/secrets.toml

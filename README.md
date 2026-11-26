@@ -4,9 +4,10 @@ Sistema de **observabilidad y auditoría offline** para ejecuciones de agentes d
 automatizaciones. Lee logs y trazas exportados, los valida contra un contrato de datos
 versionado y los persiste de forma idempotente y trazable para analizarlos.
 
-> **Estado: Etapa 2** — sobre el modelo de datos, la ingesta y el dataset de la Etapa 1, agrega
-> un motor de auditoría: métricas de confiabilidad y latencia, tokens, costos estimados con
-> cobertura explícita y hallazgos por reglas determinísticas.
+> **Estado: Etapa 3**. Ya incluye el modelo de datos, la ingesta y el dataset (Etapa 1) y el
+> motor de auditoría (Etapa 2): métricas de confiabilidad y latencia, tokens, costos con cobertura
+> explícita y hallazgos por reglas determinísticas. La Etapa 3 agrega un **dashboard Streamlit
+> local y de sólo lectura** que muestra esos resultados.
 
 ## Qué analiza
 
@@ -118,6 +119,42 @@ deriva del contenido, así que nunca pisa un reporte anterior.
 > La tabla [`data/pricing/prices.json`](data/pricing/prices.json) tiene **tarifas ficticias**
 > para los modelos ficticios del dataset. No hay precios reales ni consultas externas.
 
+## Dashboard (opcional)
+
+Es local y de sólo lectura. Muestra lo que calcula el motor: no redefine métricas ni reglas.
+
+```bash
+# 1. Preparación explícita, fuera del dashboard: reconstruir la base desde el JSONL versionado.
+uv sync --extra dashboard
+uv run python -m auditor ingest data/fixtures/executions.jsonl --db audit.db
+
+# 2. Ejecución, desde la raíz del proyecto. Las opciones de Streamlit van antes del script;
+#    las del dashboard, después de `--`.
+uv run --extra dashboard streamlit run --server.address 127.0.0.1 --browser.gatherUsageStats false src/auditor/dashboard/app.py -- --db audit.db
+# -> http://127.0.0.1:8501
+```
+
+Los flags `--server.address 127.0.0.1` y `--browser.gatherUsageStats false` garantizan que el
+servidor escuche sólo en esta máquina y sin telemetría aunque no se lea `.streamlit/config.toml`
+(Streamlit sólo lo busca en el directorio actual). Las rutas relativas (`--db audit.db`, el script)
+se resuelven desde el directorio actual; la tabla de precios por defecto, desde la raíz del
+proyecto. Si 8501 está ocupado, agregar `--server.port <puerto>` antes del script.
+
+Vistas:
+
+- **Estado operativo**: status, tasa de éxito con denominador, sin cierre separado de fallidas,
+  retries, latencia con `n` y advertencias de datos.
+- **Incidentes y hallazgos**: incidentes deduplicados por tipo y por herramienta o modelo, y
+  hallazgos con regla, métrica, severidad y recomendación. Un botón por cada ejecución de la
+  evidencia abre esa ejecución en el explorer.
+- **Tokens y costos**: tokens conocidos, **costo SIMULADO** con tarifas ficticias, cobertura
+  42/48 y una fila por llamada no calculable.
+- **Execution Explorer**: attempts con cadena `retry_of`, steps, eventos en orden cronológico, e
+  incidentes y hallazgos de la ejecución. Hay accesos directos a `exe-0007`, `exe-0016` y
+  `exe-0031`.
+
+Detalle en [docs/dashboard.md](docs/dashboard.md).
+
 ## Ingesta: garantías
 
 | Situación | Resultado |
@@ -167,23 +204,24 @@ src/auditor/
   findings.py   reglas de hallazgos y umbrales
   report.py     reporte JSON / Markdown
   cli.py        comandos ingest / validate / summary / audit
+  dashboard/    dashboard Streamlit opcional (data.py: adaptación sin Streamlit; app.py: UI)
   fixtures.py   generador determinístico del dataset
 data/fixtures/  dataset sintético versionado
 data/pricing/   tabla local de precios (ficticia)
-docs/           contrato de datos y motor de auditoría
+docs/           contrato de datos, motor de auditoría y dashboard
+.streamlit/     configuración local (sólo 127.0.0.1, sin telemetría)
 tests/          pytest
 ```
 
 ## Desarrollo
 
 ```bash
-uv run pytest
+uv run --extra dashboard pytest   # sin el extra, los tests de renderizado se omiten
 uv run ruff check . && uv run ruff format --check .
 ```
 
 ## Roadmap
 
 - **Etapa 1**: contrato de datos, ingesta, dataset.
-- **Etapa 2 (actual)**: motor de auditoría, con métricas, costos con cobertura y hallazgos con
-  evidencia.
-- Etapas posteriores: visualización.
+- **Etapa 2**: motor de auditoría, con métricas, costos con cobertura y hallazgos con evidencia.
+- **Etapa 3 (actual)**: dashboard local de sólo lectura.

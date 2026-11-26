@@ -206,3 +206,32 @@ def connect(path: str | Path) -> sqlite3.Connection:
         )
     conn.executescript(_VIEWS)
     return conn
+
+
+def connect_readonly(path: str | Path) -> sqlite3.Connection:
+    """Abre una base existente en modo sólo lectura (SQLite `mode=ro`): no crea tablas ni
+    vistas y cualquier escritura falla. La base debe haberse preparado antes con `ingest`."""
+    file = Path(path).resolve()
+    if not file.is_file():
+        raise FileNotFoundError(file)
+    conn = sqlite3.connect(f"{file.as_uri()}?mode=ro", uri=True)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute(
+            "SELECT value FROM schema_meta WHERE key = 'db_schema_version'"
+        ).fetchone()
+        views = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'view'")}
+    except sqlite3.DatabaseError as exc:
+        conn.close()
+        raise SchemaVersionError(f"{file} no es una base del auditor: {exc}") from None
+    if row is None or row["value"] != DB_SCHEMA_VERSION:
+        conn.close()
+        raise SchemaVersionError(
+            f"{file}: db_schema_version={row['value'] if row else None}; se espera "
+            f"{DB_SCHEMA_VERSION}."
+        )
+    missing = {"v_executions", "v_attempts", "v_steps"} - views
+    if missing:
+        conn.close()
+        raise SchemaVersionError(f"{file}: faltan vistas {sorted(missing)}; re-ejecutar ingest.")
+    return conn
