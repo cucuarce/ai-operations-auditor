@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      # Instala exactamente lo del uv.lock, incluido el extra del dashboard (AppTest).
+      - name: Instalar dependencias
+        run: uv sync --locked --extra dashboard
+
+      - name: Ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      # Sin servicios externos, claves ni bases previas: cada test arma su SQLite temporal.
+      # Falla si pytest falla o no corre, o si se omite algún test (p. ej. los de AppTest).
+      # `shell: bash` activa pipefail: sin él, `tee` ocultaría el código de salida de pytest.
+      - name: Tests
+        shell: bash
+        run: |
+          uv run python -m pytest -rs -p no:cacheprovider | tee pytest.out
+          if ! grep -Eq "[0-9]+ passed" pytest.out; then
+            echo "::error::pytest no informó tests aprobados."
+            exit 1
+          fi
+          if grep -Eq "[0-9]+ skipped" pytest.out; then
+            echo "::error::Hay tests omitidos; los de AppTest deben ejecutarse."
+            exit 1
+          fi

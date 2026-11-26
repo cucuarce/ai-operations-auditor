@@ -1,4 +1,4 @@
-# Motor de auditoría (Etapa 2)
+# Motor de auditoría
 
 El motor lee las vistas derivadas de la Etapa 1 (`v_executions`, `v_attempts`, `v_steps`) y
 produce métricas, costos estimados y hallazgos. No modifica la base, no consulta servicios

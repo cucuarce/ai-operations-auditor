@@ -1,0 +1,2217 @@
+{
+  "report_version": "1",
+  "input": {
+    "events": 407,
+    "events_sha256": "b2c44a33484f62df3e6b64659f40035e06a079a0409bc6d936e1e167ffbee350",
+    "executions": 42,
+    "attempts": 47,
+    "steps": 116
+  },
+  "reliability": {
+    "executions": {
+      "total": 42,
+      "by_status": {
+        "succeeded": 34,
+        "failed": 4,
+        "timed_out": 2,
+        "cancelled": 1,
+        "sin_cierre": 1
+      },
+      "closed": 41,
+      "without_start": 0,
+      "success_rate": {
+        "numerator": 34,
+        "denominator": 41,
+        "value": 0.8293,
+        "denominator_definition": "ejecuciones con cierre observado (cualquier status terminal); las ejecuciones sin cierre se excluyen"
+      },
+      "with_retries": 4,
+      "recovered_by_retry": 2,
+      "failed_after_retries": 2
+    },
+    "attempts": {
+      "total": 47,
+      "by_status": {
+        "succeeded": 34,
+        "failed": 8,
+        "timed_out": 3,
+        "cancelled": 1,
+        "sin_cierre": 1
+      },
+      "per_execution": {
+        "distribution": {
+          "1": 38,
+          "2": 3,
+          "3": 1
+        },
+        "mean": 1.119,
+        "max": 3,
+        "denominator": 42,
+        "denominator_definition": "ejecuciones con al menos un attempt observado"
+      },
+      "failed": 11,
+      "failed_recovered": 2,
+      "failed_not_recovered": 9
+    },
+    "steps": {
+      "total": 116,
+      "closed": 115,
+      "by_status": {
+        "succeeded": 104,
+        "failed": 8,
+        "timed_out": 3,
+        "cancelled": 0,
+        "sin_cierre": 1
+      },
+      "failed": 11,
+      "failed_by_kind": {
+        "llm_call": 5,
+        "tool_call": 6
+      },
+      "failure_rate": {
+        "numerator": 11,
+        "denominator": 115,
+        "value": 0.0957,
+        "denominator_definition": "steps con cierre observado"
+      }
+    },
+    "errors": {
+      "incidents": 11,
+      "raw_error_reports": 25,
+      "method": "un incidente por fallo, en el nivel más profundo donde se observó (step > attempt > execution); los errores propagados a niveles superiores no se vuelven a contar",
+      "by_type_and_code": [
+        {
+          "error_type": "rate_limit",
+          "error_code": "429",
+          "incidents": 4,
+          "executions": 2,
+          "by_level": {
+            "step": 4
+          }
+        },
+        {
+          "error_type": "timeout",
+          "error_code": "TOOL_TIMEOUT",
+          "incidents": 3,
+          "executions": 2,
+          "by_level": {
+            "step": 3
+          }
+        },
+        {
+          "error_type": "invalid_response",
+          "error_code": "json_decode_error",
+          "incidents": 1,
+          "executions": 1,
+          "by_level": {
+            "step": 1
+          }
+        },
+        {
+          "error_type": "network_error",
+          "error_code": "ECONNRESET",
+          "incidents": 1,
+          "executions": 1,
+          "by_level": {
+            "step": 1
+          }
+        },
+        {
+          "error_type": "no_informado",
+          "error_code": null,
+          "incidents": 1,
+          "executions": 1,
+          "by_level": {
+            "step": 1
+          }
+        },
+        {
+          "error_type": "tool_error",
+          "error_code": "HTTP_500",
+          "incidents": 1,
+          "executions": 1,
+          "by_level": {
+            "step": 1
+          }
+        }
+      ],
+      "items": [
+        {
+          "level": "step",
+          "execution_id": "exe-0004",
+          "attempt_id": "exe-0004-a1",
+          "step_id": "exe-0004-a1-s2",
+          "status": "timed_out",
+          "error_type": "timeout",
+          "error_code": "TOOL_TIMEOUT",
+          "tool_name": "web.company_profile",
+          "model": null,
+          "step_kind": "tool_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0007",
+          "attempt_id": "exe-0007-a1",
+          "step_id": "exe-0007-a1-s1",
+          "status": "failed",
+          "error_type": "rate_limit",
+          "error_code": "429",
+          "tool_name": null,
+          "model": "model-a-large",
+          "step_kind": "llm_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0010",
+          "attempt_id": "exe-0010-a1",
+          "step_id": "exe-0010-a1-s1",
+          "status": "failed",
+          "error_type": "tool_error",
+          "error_code": "HTTP_500",
+          "tool_name": "pdf.extract_text",
+          "model": null,
+          "step_kind": "tool_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0013",
+          "attempt_id": "exe-0013-a1",
+          "step_id": "exe-0013-a1-s2",
+          "status": "failed",
+          "error_type": "invalid_response",
+          "error_code": "json_decode_error",
+          "tool_name": null,
+          "model": "model-a-small",
+          "step_kind": "llm_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0016",
+          "attempt_id": "exe-0016-a1",
+          "step_id": "exe-0016-a1-s1",
+          "status": "failed",
+          "error_type": "rate_limit",
+          "error_code": "429",
+          "tool_name": null,
+          "model": "model-a-small",
+          "step_kind": "llm_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0016",
+          "attempt_id": "exe-0016-a2",
+          "step_id": "exe-0016-a2-s1",
+          "status": "failed",
+          "error_type": "rate_limit",
+          "error_code": "429",
+          "tool_name": null,
+          "model": "model-a-small",
+          "step_kind": "llm_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0016",
+          "attempt_id": "exe-0016-a3",
+          "step_id": "exe-0016-a3-s1",
+          "status": "failed",
+          "error_type": "rate_limit",
+          "error_code": "429",
+          "tool_name": null,
+          "model": "model-b-medium",
+          "step_kind": "llm_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0019",
+          "attempt_id": "exe-0019-a1",
+          "step_id": "exe-0019-a1-s1",
+          "status": "failed",
+          "error_type": "network_error",
+          "error_code": "ECONNRESET",
+          "tool_name": "crm.lookup_contact",
+          "model": null,
+          "step_kind": "tool_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0022",
+          "attempt_id": "exe-0022-a1",
+          "step_id": "exe-0022-a1-s1",
+          "status": "timed_out",
+          "error_type": "timeout",
+          "error_code": "TOOL_TIMEOUT",
+          "tool_name": "sheets.read_range",
+          "model": null,
+          "step_kind": "tool_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0022",
+          "attempt_id": "exe-0022-a2",
+          "step_id": "exe-0022-a2-s1",
+          "status": "timed_out",
+          "error_type": "timeout",
+          "error_code": "TOOL_TIMEOUT",
+          "tool_name": "sheets.read_range",
+          "model": null,
+          "step_kind": "tool_call"
+        },
+        {
+          "level": "step",
+          "execution_id": "exe-0042",
+          "attempt_id": "exe-0042-a1",
+          "step_id": "exe-0042-a1-s1",
+          "status": "failed",
+          "error_type": "no_informado",
+          "error_code": null,
+          "tool_name": "crm.lookup_contact",
+          "model": null,
+          "step_kind": "tool_call"
+        }
+      ]
+    }
+  },
+  "latency": {
+    "method": "latencia = fin - inicio de cada ejecución, sólo si existen ambos timestamps. Percentiles por rango más cercano (sin interpolación): valor de rango ceil(q*n) de la muestra ordenada; se publican con n >= 5 (p50) y n >= 20 (p95). No se suman duraciones de steps.",
+    "executions": {
+      "all": {
+        "n": 41,
+        "min_ms": 709,
+        "max_ms": 69314,
+        "p50_ms": 3914,
+        "p95_ms": 33050
+      },
+      "without_retries": {
+        "n": 37,
+        "min_ms": 709,
+        "max_ms": 69314,
+        "p50_ms": 3860,
+        "p95_ms": 49235
+      },
+      "with_retries": {
+        "n": 4,
+        "min_ms": 3815,
+        "max_ms": 33050,
+        "p50_ms": null,
+        "p50_nota": "muestra insuficiente (n=4 < 5)",
+        "p95_ms": null,
+        "p95_nota": "muestra insuficiente (n=4 < 20)"
+      },
+      "excluded": {
+        "without_end": 1,
+        "without_start": 0
+      }
+    },
+    "per_execution": [
+      {
+        "execution_id": "exe-0001",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 6309
+      },
+      {
+        "execution_id": "exe-0002",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 1135
+      },
+      {
+        "execution_id": "exe-0003",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3860
+      },
+      {
+        "execution_id": "exe-0004",
+        "status": "timed_out",
+        "attempts": 1,
+        "latency_ms": 30363
+      },
+      {
+        "execution_id": "exe-0005",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 6417
+      },
+      {
+        "execution_id": "exe-0006",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3238
+      },
+      {
+        "execution_id": "exe-0007",
+        "status": "succeeded",
+        "attempts": 2,
+        "latency_ms": 9837
+      },
+      {
+        "execution_id": "exe-0008",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3405
+      },
+      {
+        "execution_id": "exe-0009",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 4615
+      },
+      {
+        "execution_id": "exe-0010",
+        "status": "failed",
+        "attempts": 1,
+        "latency_ms": 893
+      },
+      {
+        "execution_id": "exe-0011",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 2477
+      },
+      {
+        "execution_id": "exe-0012",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 2695
+      },
+      {
+        "execution_id": "exe-0013",
+        "status": "failed",
+        "attempts": 1,
+        "latency_ms": 4238
+      },
+      {
+        "execution_id": "exe-0014",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3521
+      },
+      {
+        "execution_id": "exe-0015",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3112
+      },
+      {
+        "execution_id": "exe-0016",
+        "status": "failed",
+        "attempts": 3,
+        "latency_ms": 3815
+      },
+      {
+        "execution_id": "exe-0017",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 5794
+      },
+      {
+        "execution_id": "exe-0018",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 2521
+      },
+      {
+        "execution_id": "exe-0019",
+        "status": "succeeded",
+        "attempts": 2,
+        "latency_ms": 4740
+      },
+      {
+        "execution_id": "exe-0020",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3636
+      },
+      {
+        "execution_id": "exe-0021",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 7664
+      },
+      {
+        "execution_id": "exe-0022",
+        "status": "timed_out",
+        "attempts": 2,
+        "latency_ms": 33050
+      },
+      {
+        "execution_id": "exe-0023",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3853
+      },
+      {
+        "execution_id": "exe-0024",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 2435
+      },
+      {
+        "execution_id": "exe-0025",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 69314
+      },
+      {
+        "execution_id": "exe-0026",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 1295
+      },
+      {
+        "execution_id": "exe-0027",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 4885
+      },
+      {
+        "execution_id": "exe-0028",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 49235
+      },
+      {
+        "execution_id": "exe-0029",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 8589
+      },
+      {
+        "execution_id": "exe-0030",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 1521
+      },
+      {
+        "execution_id": "exe-0031",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 9245
+      },
+      {
+        "execution_id": "exe-0032",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3914
+      },
+      {
+        "execution_id": "exe-0033",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 4327
+      },
+      {
+        "execution_id": "exe-0034",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 15242
+      },
+      {
+        "execution_id": "exe-0035",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3570
+      },
+      {
+        "execution_id": "exe-0036",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 4851
+      },
+      {
+        "execution_id": "exe-0037",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 3372
+      },
+      {
+        "execution_id": "exe-0038",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 4110
+      },
+      {
+        "execution_id": "exe-0039",
+        "status": "succeeded",
+        "attempts": 1,
+        "latency_ms": 4611
+      },
+      {
+        "execution_id": "exe-0041",
+        "status": "cancelled",
+        "attempts": 1,
+        "latency_ms": 802
+      },
+      {
+        "execution_id": "exe-0042",
+        "status": "failed",
+        "attempts": 1,
+        "latency_ms": 709
+      }
+    ]
+  },
+  "tokens": {
+    "llm_calls": {
+      "total": 48,
+      "closed": 48,
+      "with_full_usage": 42,
+      "with_partial_usage": 1,
+      "without_usage": 5,
+      "without_end": 0
+    },
+    "known": {
+      "input_tokens": 361512,
+      "output_tokens": 32224,
+      "total_tokens": 393736,
+      "note": "suma de lo reportado; es una cota inferior del consumo real si hay llamadas sin usage o con usage parcial"
+    },
+    "by_provider_model": [
+      {
+        "provider": "(desconocido)",
+        "model": "(desconocido)",
+        "llm_calls": 1,
+        "calls_with_usage": 0,
+        "input_tokens_known": 0,
+        "output_tokens_known": 0
+      },
+      {
+        "provider": "provider-a",
+        "model": "(desconocido)",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1830,
+        "output_tokens_known": 0
+      },
+      {
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "llm_calls": 20,
+        "calls_with_usage": 19,
+        "input_tokens_known": 38334,
+        "output_tokens_known": 5792
+      },
+      {
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "llm_calls": 15,
+        "calls_with_usage": 13,
+        "input_tokens_known": 300729,
+        "output_tokens_known": 23858
+      },
+      {
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "llm_calls": 11,
+        "calls_with_usage": 10,
+        "input_tokens_known": 20619,
+        "output_tokens_known": 2574
+      }
+    ],
+    "by_attempt_outcome": {
+      "failed": {
+        "llm_calls": 5,
+        "calls_with_usage": 1,
+        "input_tokens_known": 958,
+        "output_tokens_known": 88
+      },
+      "succeeded": {
+        "llm_calls": 43,
+        "calls_with_usage": 42,
+        "input_tokens_known": 360554,
+        "output_tokens_known": 32136
+      }
+    }
+  },
+  "cost": {
+    "price_table": {
+      "table_version": "2026-10-01.synthetic-1",
+      "currency": "USD",
+      "notice": "Tarifas FICTICIAS para los modelos ficticios del dataset sintético. No representan precios reales de ningún proveedor. Para datos reales, reemplazar por tarifas verificadas con su fuente y fecha de vigencia.",
+      "fictitious": true,
+      "entries": 3,
+      "sha256": "af12c265f30ac295a937190d396dd415fc3aab68b5e57a9485deb460bdd72d7a"
+    },
+    "known_cost": "0.3912614",
+    "currency": "USD",
+    "basis": "simulado",
+    "interpretation": "costo SIMULADO con tarifas ficticias; no es gasto real. Sólo suma las llamadas calculables: el total con las mismas tarifas sería mayor o igual (las no calculables no se suman como 0)",
+    "coverage": {
+      "calls": {
+        "numerator": 42,
+        "denominator": 48,
+        "value": 0.875,
+        "denominator_definition": "steps llm_call observados, con o sin cierre; cada llamada cuenta una vez"
+      },
+      "not_costed": 6,
+      "not_costed_by_reason": {
+        "missing_provider": 1,
+        "missing_model": 2,
+        "missing_usage": 5,
+        "partial_usage": 1
+      },
+      "reason_descriptions": {
+        "missing_provider": "no se informó el proveedor",
+        "missing_model": "no se informó el modelo",
+        "missing_usage": "el proveedor no reportó tokens",
+        "partial_usage": "sólo se reportó una de las dos categorías de tokens"
+      },
+      "note": "una llamada puede tener más de un motivo: la suma por motivo puede superar not_costed, que cuenta llamadas únicas"
+    },
+    "by_provider_model": [
+      {
+        "provider": "(desconocido)",
+        "model": "(desconocido)",
+        "llm_calls": 1,
+        "calls_with_usage": 0,
+        "input_tokens_known": 0,
+        "output_tokens_known": 0,
+        "costed_calls": 0,
+        "known_cost": null,
+        "cost_complete": false
+      },
+      {
+        "provider": "provider-a",
+        "model": "(desconocido)",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1830,
+        "output_tokens_known": 0,
+        "costed_calls": 0,
+        "known_cost": null,
+        "cost_complete": false
+      },
+      {
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "llm_calls": 20,
+        "calls_with_usage": 19,
+        "input_tokens_known": 38334,
+        "output_tokens_known": 5792,
+        "costed_calls": 19,
+        "known_cost": "0.201882",
+        "cost_complete": false
+      },
+      {
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "llm_calls": 15,
+        "calls_with_usage": 13,
+        "input_tokens_known": 300729,
+        "output_tokens_known": 23858,
+        "costed_calls": 13,
+        "known_cost": "0.1584644",
+        "cost_complete": false
+      },
+      {
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "llm_calls": 11,
+        "calls_with_usage": 10,
+        "input_tokens_known": 20619,
+        "output_tokens_known": 2574,
+        "costed_calls": 10,
+        "known_cost": "0.030915",
+        "cost_complete": false
+      }
+    ],
+    "by_attempt_outcome": {
+      "failed": {
+        "llm_calls": 5,
+        "calls_with_usage": 1,
+        "input_tokens_known": 958,
+        "output_tokens_known": 88,
+        "costed_calls": 1,
+        "known_cost": "0.000524",
+        "cost_complete": false
+      },
+      "succeeded": {
+        "llm_calls": 43,
+        "calls_with_usage": 42,
+        "input_tokens_known": 360554,
+        "output_tokens_known": 32136,
+        "costed_calls": 41,
+        "known_cost": "0.3907374",
+        "cost_complete": false
+      }
+    },
+    "per_execution": [
+      {
+        "execution_id": "exe-0001",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 2257,
+        "output_tokens_known": 838,
+        "costed_calls": 2,
+        "known_cost": "0.011566",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0002",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 2730,
+        "output_tokens_known": 389,
+        "costed_calls": 1,
+        "known_cost": "0.0017144",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0003",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 3075,
+        "output_tokens_known": 133,
+        "costed_calls": 1,
+        "known_cost": "0.01122",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0005",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 4568,
+        "output_tokens_known": 760,
+        "costed_calls": 2,
+        "known_cost": "0.017627",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0006",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 595,
+        "output_tokens_known": 528,
+        "costed_calls": 1,
+        "known_cost": "0.009705",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0007",
+        "llm_calls": 3,
+        "calls_with_usage": 2,
+        "input_tokens_known": 4002,
+        "output_tokens_known": 693,
+        "costed_calls": 2,
+        "known_cost": "0.0055848",
+        "cost_complete": false
+      },
+      {
+        "execution_id": "exe-0008",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 940,
+        "output_tokens_known": 121,
+        "costed_calls": 1,
+        "known_cost": "0.004635",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0009",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 5832,
+        "output_tokens_known": 776,
+        "costed_calls": 2,
+        "known_cost": "0.0064448",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0011",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 3235,
+        "output_tokens_known": 334,
+        "costed_calls": 1,
+        "known_cost": "0.004571",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0012",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 3494,
+        "output_tokens_known": 237,
+        "costed_calls": 1,
+        "known_cost": "0.014037",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0013",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 958,
+        "output_tokens_known": 88,
+        "costed_calls": 1,
+        "known_cost": "0.000524",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0014",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1726,
+        "output_tokens_known": 461,
+        "costed_calls": 1,
+        "known_cost": "0.001428",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0015",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1297,
+        "output_tokens_known": 66,
+        "costed_calls": 1,
+        "known_cost": "0.001561",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0016",
+        "llm_calls": 3,
+        "calls_with_usage": 0,
+        "input_tokens_known": 0,
+        "output_tokens_known": 0,
+        "costed_calls": 0,
+        "known_cost": null,
+        "cost_complete": false
+      },
+      {
+        "execution_id": "exe-0017",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 5401,
+        "output_tokens_known": 727,
+        "costed_calls": 2,
+        "known_cost": "0.019317",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0018",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 2282,
+        "output_tokens_known": 340,
+        "costed_calls": 1,
+        "known_cost": "0.011946",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0019",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1346,
+        "output_tokens_known": 304,
+        "costed_calls": 1,
+        "known_cost": "0.008598",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0020",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1395,
+        "output_tokens_known": 394,
+        "costed_calls": 1,
+        "known_cost": "0.010095",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0021",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 4676,
+        "output_tokens_known": 363,
+        "costed_calls": 2,
+        "known_cost": "0.0113822",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0023",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1488,
+        "output_tokens_known": 213,
+        "costed_calls": 1,
+        "known_cost": "0.000936",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0024",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 874,
+        "output_tokens_known": 213,
+        "costed_calls": 1,
+        "known_cost": "0.001726",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0025",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 2365,
+        "output_tokens_known": 513,
+        "costed_calls": 1,
+        "known_cost": "0.01479",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0026",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 2847,
+        "output_tokens_known": 538,
+        "costed_calls": 1,
+        "known_cost": "0.0019996",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0027",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1801,
+        "output_tokens_known": 309,
+        "costed_calls": 1,
+        "known_cost": "0.0012148",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0028",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 4458,
+        "output_tokens_known": 657,
+        "costed_calls": 2,
+        "known_cost": "0.023229",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0029",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 6785,
+        "output_tokens_known": 403,
+        "costed_calls": 2,
+        "known_cost": "0.0128214",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0030",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1511,
+        "output_tokens_known": 355,
+        "costed_calls": 1,
+        "known_cost": "0.0011724",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0031",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 182400,
+        "output_tokens_known": 7950,
+        "costed_calls": 1,
+        "known_cost": "0.08568",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0032",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1142,
+        "output_tokens_known": 148,
+        "costed_calls": 1,
+        "known_cost": "0.005646",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0033",
+        "llm_calls": 2,
+        "calls_with_usage": 2,
+        "input_tokens_known": 4159,
+        "output_tokens_known": 409,
+        "costed_calls": 2,
+        "known_cost": "0.015185",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0034",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 96000,
+        "output_tokens_known": 12400,
+        "costed_calls": 1,
+        "known_cost": "0.05824",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0035",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1401,
+        "output_tokens_known": 102,
+        "costed_calls": 1,
+        "known_cost": "0.001809",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0036",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 600,
+        "output_tokens_known": 200,
+        "costed_calls": 1,
+        "known_cost": "0.0048",
+        "cost_complete": true
+      },
+      {
+        "execution_id": "exe-0037",
+        "llm_calls": 1,
+        "calls_with_usage": 0,
+        "input_tokens_known": 0,
+        "output_tokens_known": 0,
+        "costed_calls": 0,
+        "known_cost": null,
+        "cost_complete": false
+      },
+      {
+        "execution_id": "exe-0038",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 1830,
+        "output_tokens_known": 0,
+        "costed_calls": 0,
+        "known_cost": null,
+        "cost_complete": false
+      },
+      {
+        "execution_id": "exe-0039",
+        "llm_calls": 1,
+        "calls_with_usage": 1,
+        "input_tokens_known": 2042,
+        "output_tokens_known": 262,
+        "costed_calls": 1,
+        "known_cost": "0.010056",
+        "cost_complete": true
+      }
+    ],
+    "per_call": [
+      {
+        "step_id": "exe-0001-a1-s1",
+        "attempt_id": "exe-0001-a1",
+        "execution_id": "exe-0001",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 945,
+        "output_tokens": 535,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.003085",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0001-a1-s3",
+        "attempt_id": "exe-0001-a1",
+        "execution_id": "exe-0001",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 1312,
+        "output_tokens": 303,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.008481",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0002-a1-s2",
+        "attempt_id": "exe-0002-a1",
+        "execution_id": "exe-0002",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 2730,
+        "output_tokens": 389,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0017144",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0003-a1-s3",
+        "attempt_id": "exe-0003-a1",
+        "execution_id": "exe-0003",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 3075,
+        "output_tokens": 133,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.01122",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0005-a1-s1",
+        "attempt_id": "exe-0005-a1",
+        "execution_id": "exe-0005",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 1924,
+        "output_tokens": 561,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.014187",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0005-a1-s3",
+        "attempt_id": "exe-0005-a1",
+        "execution_id": "exe-0005",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 2644,
+        "output_tokens": 199,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.00344",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0006-a1-s2",
+        "attempt_id": "exe-0006-a1",
+        "execution_id": "exe-0006",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 595,
+        "output_tokens": 528,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.009705",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0007-a1-s1",
+        "attempt_id": "exe-0007-a1",
+        "execution_id": "exe-0007",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": null,
+        "output_tokens": null,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": null,
+        "not_costed_reasons": [
+          "missing_usage"
+        ]
+      },
+      {
+        "step_id": "exe-0007-a2-s1",
+        "attempt_id": "exe-0007-a2",
+        "execution_id": "exe-0007",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 2988,
+        "output_tokens": 451,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.004792",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0007-a2-s3",
+        "attempt_id": "exe-0007-a2",
+        "execution_id": "exe-0007",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 1014,
+        "output_tokens": 242,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0007928",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0008-a1-s2",
+        "attempt_id": "exe-0008-a1",
+        "execution_id": "exe-0008",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 940,
+        "output_tokens": 121,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.004635",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0009-a1-s1",
+        "attempt_id": "exe-0009-a1",
+        "execution_id": "exe-0009",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 3320,
+        "output_tokens": 366,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.004784",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0009-a1-s3",
+        "attempt_id": "exe-0009-a1",
+        "execution_id": "exe-0009",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 2512,
+        "output_tokens": 410,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0016608",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0011-a1-s3",
+        "attempt_id": "exe-0011-a1",
+        "execution_id": "exe-0011",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 3235,
+        "output_tokens": 334,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.004571",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0012-a1-s2",
+        "attempt_id": "exe-0012-a1",
+        "execution_id": "exe-0012",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 3494,
+        "output_tokens": 237,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.014037",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0013-a1-s2",
+        "attempt_id": "exe-0013-a1",
+        "execution_id": "exe-0013",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 958,
+        "output_tokens": 88,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.000524",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0014-a1-s2",
+        "attempt_id": "exe-0014-a1",
+        "execution_id": "exe-0014",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 1726,
+        "output_tokens": 461,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.001428",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0015-a1-s3",
+        "attempt_id": "exe-0015-a1",
+        "execution_id": "exe-0015",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 1297,
+        "output_tokens": 66,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.001561",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0016-a1-s1",
+        "attempt_id": "exe-0016-a1",
+        "execution_id": "exe-0016",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": null,
+        "output_tokens": null,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": null,
+        "not_costed_reasons": [
+          "missing_usage"
+        ]
+      },
+      {
+        "step_id": "exe-0016-a2-s1",
+        "attempt_id": "exe-0016-a2",
+        "execution_id": "exe-0016",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": null,
+        "output_tokens": null,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": null,
+        "not_costed_reasons": [
+          "missing_usage"
+        ]
+      },
+      {
+        "step_id": "exe-0016-a3-s1",
+        "attempt_id": "exe-0016-a3",
+        "execution_id": "exe-0016",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": null,
+        "output_tokens": null,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": null,
+        "not_costed_reasons": [
+          "missing_usage"
+        ]
+      },
+      {
+        "step_id": "exe-0017-a1-s1",
+        "attempt_id": "exe-0017-a1",
+        "execution_id": "exe-0017",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 2779,
+        "output_tokens": 203,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.003591",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0017-a1-s3",
+        "attempt_id": "exe-0017-a1",
+        "execution_id": "exe-0017",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 2622,
+        "output_tokens": 524,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.015726",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0018-a1-s2",
+        "attempt_id": "exe-0018-a1",
+        "execution_id": "exe-0018",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 2282,
+        "output_tokens": 340,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.011946",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0019-a2-s3",
+        "attempt_id": "exe-0019-a2",
+        "execution_id": "exe-0019",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 1346,
+        "output_tokens": 304,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.008598",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0020-a1-s2",
+        "attempt_id": "exe-0020-a1",
+        "execution_id": "exe-0020",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 1395,
+        "output_tokens": 394,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.010095",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0021-a1-s1",
+        "attempt_id": "exe-0021-a1",
+        "execution_id": "exe-0021",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 2246,
+        "output_tokens": 168,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0011672",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0021-a1-s3",
+        "attempt_id": "exe-0021-a1",
+        "execution_id": "exe-0021",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 2430,
+        "output_tokens": 195,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.010215",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0023-a1-s3",
+        "attempt_id": "exe-0023-a1",
+        "execution_id": "exe-0023",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 1488,
+        "output_tokens": 213,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.000936",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0024-a1-s2",
+        "attempt_id": "exe-0024-a1",
+        "execution_id": "exe-0024",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 874,
+        "output_tokens": 213,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.001726",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0025-a1-s2",
+        "attempt_id": "exe-0025-a1",
+        "execution_id": "exe-0025",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 2365,
+        "output_tokens": 513,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.01479",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0026-a1-s2",
+        "attempt_id": "exe-0026-a1",
+        "execution_id": "exe-0026",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 2847,
+        "output_tokens": 538,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0019996",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0027-a1-s3",
+        "attempt_id": "exe-0027-a1",
+        "execution_id": "exe-0027",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 1801,
+        "output_tokens": 309,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0012148",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0028-a1-s1",
+        "attempt_id": "exe-0028-a1",
+        "execution_id": "exe-0028",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 2463,
+        "output_tokens": 108,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.009009",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0028-a1-s3",
+        "attempt_id": "exe-0028-a1",
+        "execution_id": "exe-0028",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 1995,
+        "output_tokens": 549,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.01422",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0029-a1-s1",
+        "attempt_id": "exe-0029-a1",
+        "execution_id": "exe-0029",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 3496,
+        "output_tokens": 335,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0019344",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0029-a1-s3",
+        "attempt_id": "exe-0029-a1",
+        "execution_id": "exe-0029",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 3289,
+        "output_tokens": 68,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.010887",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0030-a1-s2",
+        "attempt_id": "exe-0030-a1",
+        "execution_id": "exe-0030",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 1511,
+        "output_tokens": 355,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.0011724",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0031-a1-s2",
+        "attempt_id": "exe-0031-a1",
+        "execution_id": "exe-0031",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 182400,
+        "output_tokens": 7950,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.08568",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0032-a1-s2",
+        "attempt_id": "exe-0032-a1",
+        "execution_id": "exe-0032",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 1142,
+        "output_tokens": 148,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.005646",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0033-a1-s1",
+        "attempt_id": "exe-0033-a1",
+        "execution_id": "exe-0033",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 1136,
+        "output_tokens": 105,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.001556",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0033-a1-s3",
+        "attempt_id": "exe-0033-a1",
+        "execution_id": "exe-0033",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 3023,
+        "output_tokens": 304,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.013629",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0034-a1-s2",
+        "attempt_id": "exe-0034-a1",
+        "execution_id": "exe-0034",
+        "provider": "provider-a",
+        "model": "model-a-small",
+        "input_tokens": 96000,
+        "output_tokens": 12400,
+        "price_entry": "provider-a/model-a-small@2026-09-01",
+        "cost": "0.05824",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0035-a1-s3",
+        "attempt_id": "exe-0035-a1",
+        "execution_id": "exe-0035",
+        "provider": "provider-b",
+        "model": "model-b-medium",
+        "input_tokens": 1401,
+        "output_tokens": 102,
+        "price_entry": "provider-b/model-b-medium@2026-09-01",
+        "cost": "0.001809",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0036-a1-s2",
+        "attempt_id": "exe-0036-a1",
+        "execution_id": "exe-0036",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 600,
+        "output_tokens": 200,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.0048",
+        "not_costed_reasons": []
+      },
+      {
+        "step_id": "exe-0037-a1-s1",
+        "attempt_id": "exe-0037-a1",
+        "execution_id": "exe-0037",
+        "provider": null,
+        "model": null,
+        "input_tokens": null,
+        "output_tokens": null,
+        "price_entry": null,
+        "cost": null,
+        "not_costed_reasons": [
+          "missing_provider",
+          "missing_model",
+          "missing_usage"
+        ]
+      },
+      {
+        "step_id": "exe-0038-a1-s2",
+        "attempt_id": "exe-0038-a1",
+        "execution_id": "exe-0038",
+        "provider": "provider-a",
+        "model": null,
+        "input_tokens": 1830,
+        "output_tokens": null,
+        "price_entry": null,
+        "cost": null,
+        "not_costed_reasons": [
+          "missing_model",
+          "partial_usage"
+        ]
+      },
+      {
+        "step_id": "exe-0039-a1-s3",
+        "attempt_id": "exe-0039-a1",
+        "execution_id": "exe-0039",
+        "provider": "provider-a",
+        "model": "model-a-large",
+        "input_tokens": 2042,
+        "output_tokens": 262,
+        "price_entry": "provider-a/model-a-large@2026-09-01",
+        "cost": "0.010056",
+        "not_costed_reasons": []
+      }
+    ]
+  },
+  "findings": {
+    "thresholds": {
+      "concentration_min_incidents": 3,
+      "concentration_min_share": 0.25,
+      "concentration_high_share": 0.5,
+      "concentration_min_executions": 2,
+      "tool_min_failures": 2,
+      "tool_min_failure_rate": 0.1,
+      "tool_high_failure_rate": 0.25,
+      "tool_min_executions": 2,
+      "slow_factor": 3.0,
+      "slow_min_baseline": 20,
+      "high_tokens_per_execution": 50000
+    },
+    "severity_criteria": {
+      "alta": "asociado a ejecuciones que terminaron sin éxito de forma repetida, o a una concentración mayoritaria de incidentes/fallos",
+      "media": "degrada confiabilidad, latencia o costo, o impide medir ejecuciones enteras",
+      "baja": "informativo, o limita la precisión de una métrica sin impedir la auditoría"
+    },
+    "not_evaluated": [],
+    "items": [
+      {
+        "id": "retries_exhausted:all",
+        "rule": "retries_exhausted",
+        "title": "2 ejecuciones fallaron pese a reintentar",
+        "severity": "alta",
+        "severity_reason": "alta: la ejecución terminó sin éxito después de todos sus intentos",
+        "metric": {
+          "name": "ejecuciones fallidas con más de un intento / ejecuciones",
+          "numerator": 2,
+          "denominator": 42,
+          "value": 0.0476,
+          "denominator_definition": "todas las ejecuciones observadas (incluye las sin cierre y las sin reintentos)"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0016",
+            "exe-0022"
+          ],
+          "attempt_ids": [
+            "exe-0016-a1",
+            "exe-0016-a2",
+            "exe-0016-a3",
+            "exe-0022-a1",
+            "exe-0022-a2"
+          ],
+          "details": [
+            {
+              "execution_id": "exe-0016",
+              "final_status": "failed",
+              "attempts": [
+                {
+                  "attempt_id": "exe-0016-a1",
+                  "attempt_number": 1,
+                  "status": "failed",
+                  "error_type": "rate_limit",
+                  "error_code": "429"
+                },
+                {
+                  "attempt_id": "exe-0016-a2",
+                  "attempt_number": 2,
+                  "status": "failed",
+                  "error_type": "rate_limit",
+                  "error_code": "429"
+                },
+                {
+                  "attempt_id": "exe-0016-a3",
+                  "attempt_number": 3,
+                  "status": "failed",
+                  "error_type": "rate_limit",
+                  "error_code": "429"
+                }
+              ]
+            },
+            {
+              "execution_id": "exe-0022",
+              "final_status": "timed_out",
+              "attempts": [
+                {
+                  "attempt_id": "exe-0022-a1",
+                  "attempt_number": 1,
+                  "status": "timed_out",
+                  "error_type": "timeout",
+                  "error_code": "TOOL_TIMEOUT"
+                },
+                {
+                  "attempt_id": "exe-0022-a2",
+                  "attempt_number": 2,
+                  "status": "timed_out",
+                  "error_type": "timeout",
+                  "error_code": "TOOL_TIMEOUT"
+                }
+              ]
+            }
+          ]
+        },
+        "recommendation": "Los reintentos no cambiaron el resultado (errores: rate_limit, timeout). Conviene verificar si esos tipos de error son reintentables y si el número de intentos y el backoff son adecuados: reintentar un error que persiste puede agregar latencia (y consumo, si el proveedor factura los intentos fallidos) sin recuperar la ejecución."
+      },
+      {
+        "id": "error_type_concentration:rate_limit",
+        "rule": "error_type_concentration",
+        "title": "Concentración de incidentes 'rate_limit' (4 de 11)",
+        "severity": "media",
+        "severity_reason": "< 50% de los incidentes (alta si >= 50%; media si >= 25%, con >= 3 incidentes en >= 2 ejecuciones)",
+        "metric": {
+          "name": "incidentes del tipo / incidentes totales",
+          "numerator": 4,
+          "denominator": 11,
+          "value": 0.3636,
+          "denominator_definition": "incidentes deduplicados entre niveles (ver errors.method)"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0007",
+            "exe-0016"
+          ],
+          "attempt_ids": [
+            "exe-0007-a1",
+            "exe-0016-a1",
+            "exe-0016-a2",
+            "exe-0016-a3"
+          ],
+          "step_ids": [
+            "exe-0007-a1-s1",
+            "exe-0016-a1-s1",
+            "exe-0016-a2-s1",
+            "exe-0016-a3-s1"
+          ],
+          "error_codes": [
+            "429"
+          ],
+          "distinct_executions": 2
+        },
+        "recommendation": "Revisar las 4 ocurrencias en 2 ejecuciones para ver si comparten origen; conviene comparar el ritmo de llamadas y el backoff entre reintentos con los límites de cuota del proveedor. Es una concentración observada, no una causa demostrada."
+      },
+      {
+        "id": "error_type_concentration:timeout",
+        "rule": "error_type_concentration",
+        "title": "Concentración de incidentes 'timeout' (3 de 11)",
+        "severity": "media",
+        "severity_reason": "< 50% de los incidentes (alta si >= 50%; media si >= 25%, con >= 3 incidentes en >= 2 ejecuciones)",
+        "metric": {
+          "name": "incidentes del tipo / incidentes totales",
+          "numerator": 3,
+          "denominator": 11,
+          "value": 0.2727,
+          "denominator_definition": "incidentes deduplicados entre niveles (ver errors.method)"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0004",
+            "exe-0022"
+          ],
+          "attempt_ids": [
+            "exe-0004-a1",
+            "exe-0022-a1",
+            "exe-0022-a2"
+          ],
+          "step_ids": [
+            "exe-0004-a1-s2",
+            "exe-0022-a1-s1",
+            "exe-0022-a2-s1"
+          ],
+          "error_codes": [
+            "TOOL_TIMEOUT"
+          ],
+          "distinct_executions": 2
+        },
+        "recommendation": "Revisar las 3 ocurrencias en 2 ejecuciones para ver si comparten origen; conviene comparar los plazos configurados con las latencias observadas de la herramienta o modelo involucrado. Es una concentración observada, no una causa demostrada."
+      },
+      {
+        "id": "high_token_consumption:all",
+        "rule": "high_token_consumption",
+        "title": "2 ejecuciones con >= 50,000 tokens",
+        "severity": "media",
+        "severity_reason": "media: impacto en costo; no afecta el resultado de la ejecución",
+        "metric": {
+          "name": "ejecuciones con >= 50000 tokens conocidos / ejecuciones con usage reportado",
+          "numerator": 2,
+          "denominator": 34,
+          "value": 0.0588,
+          "denominator_definition": "ejecuciones con al menos una llamada llm con usage reportado (entrada o salida); las demás no tienen tokens conocidos que comparar"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0031",
+            "exe-0034"
+          ],
+          "step_ids": [
+            "exe-0031-a1-s2",
+            "exe-0034-a1-s2"
+          ],
+          "details": [
+            {
+              "execution_id": "exe-0031",
+              "tokens_known": 190350,
+              "input_tokens_known": 182400,
+              "output_tokens_known": 7950,
+              "known_cost": "0.08568",
+              "cost_complete": true
+            },
+            {
+              "execution_id": "exe-0034",
+              "tokens_known": 108400,
+              "input_tokens_known": 96000,
+              "output_tokens_known": 12400,
+              "known_cost": "0.05824",
+              "cost_complete": true
+            }
+          ]
+        },
+        "recommendation": "Revisar si el volumen de entrada de esas llamadas es necesario para la tarea (por ejemplo, cuánto contexto se envía). El umbral es fijo y no considera el tipo de tarea: algunas pueden requerir ese consumo legítimamente."
+      },
+      {
+        "id": "incomplete_records:executions_without_end",
+        "rule": "incomplete_records",
+        "title": "1 ejecuciones sin cierre observado",
+        "severity": "media",
+        "severity_reason": "media: impide medir la ejecución completa; queda fuera de tasas y latencias",
+        "metric": {
+          "name": "ejecuciones sin cierre / ejecuciones",
+          "numerator": 1,
+          "denominator": 42,
+          "value": 0.0238,
+          "denominator_definition": "todas las ejecuciones observadas"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0040"
+          ],
+          "attempt_ids": [
+            "exe-0040-a1"
+          ],
+          "step_ids": [
+            "exe-0040-a1-s1"
+          ]
+        },
+        "recommendation": "Verificar en el sistema de origen si estas ejecuciones siguen en curso, se perdieron o falta exportar su cierre. El auditor no les asigna un estado."
+      },
+      {
+        "id": "slow_executions:all",
+        "rule": "slow_executions",
+        "title": "5 ejecuciones superan 3x la mediana de latencia",
+        "severity": "media",
+        "severity_reason": "media: degrada el tiempo de respuesta; la lentitud sola no implica fallo",
+        "metric": {
+          "name": "ejecuciones con latencia > 11742 ms / ejecuciones con latencia medible",
+          "numerator": 5,
+          "denominator": 41,
+          "value": 0.122,
+          "denominator_definition": "ejecuciones con inicio y fin observados",
+          "threshold_ms": 11742,
+          "baseline_p50_ms": 3914,
+          "slow_and_failed": 2
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0004",
+            "exe-0022",
+            "exe-0025",
+            "exe-0028",
+            "exe-0034"
+          ],
+          "step_ids": [
+            "exe-0004-a1-s2",
+            "exe-0022-a1-s1",
+            "exe-0025-a1-s2",
+            "exe-0028-a1-s3",
+            "exe-0034-a1-s2"
+          ],
+          "details": [
+            {
+              "execution_id": "exe-0004",
+              "status": "timed_out",
+              "latency_ms": 30363,
+              "longest_step_id": "exe-0004-a1-s2",
+              "longest_step_ms": 30000,
+              "longest_step": "web.company_profile"
+            },
+            {
+              "execution_id": "exe-0022",
+              "status": "timed_out",
+              "latency_ms": 33050,
+              "longest_step_id": "exe-0022-a1-s1",
+              "longest_step_ms": 15000,
+              "longest_step": "sheets.read_range"
+            },
+            {
+              "execution_id": "exe-0025",
+              "status": "succeeded",
+              "latency_ms": 69314,
+              "longest_step_id": "exe-0025-a1-s2",
+              "longest_step_ms": 48000,
+              "longest_step": "model-a-large"
+            },
+            {
+              "execution_id": "exe-0028",
+              "status": "succeeded",
+              "latency_ms": 49235,
+              "longest_step_id": "exe-0028-a1-s3",
+              "longest_step_ms": 35000,
+              "longest_step": "model-a-large"
+            },
+            {
+              "execution_id": "exe-0034",
+              "status": "succeeded",
+              "latency_ms": 15242,
+              "longest_step_id": "exe-0034-a1-s2",
+              "longest_step_ms": 14000,
+              "longest_step": "model-a-small"
+            }
+          ]
+        },
+        "recommendation": "Revisar el step más largo de cada ejecución (incluido en la evidencia) para ubicar dónde se concentra el tiempo. La latencia de ejecución incluye esperas entre reintentos; 2 de estas ejecuciones además terminaron sin éxito."
+      },
+      {
+        "id": "tool_failure_rate:crm.lookup_contact",
+        "rule": "tool_failure_rate",
+        "title": "Herramienta 'crm.lookup_contact' con 2 fallos en 12 llamadas",
+        "severity": "media",
+        "severity_reason": "tasa < 25% (alta si >= 25%; media si >= 10%, con >= 2 fallos en >= 2 ejecuciones)",
+        "metric": {
+          "name": "llamadas fallidas / llamadas con cierre",
+          "numerator": 2,
+          "denominator": 12,
+          "value": 0.1667,
+          "denominator_definition": "llamadas a 'crm.lookup_contact' con cierre observado"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0019",
+            "exe-0042"
+          ],
+          "attempt_ids": [
+            "exe-0019-a1",
+            "exe-0042-a1"
+          ],
+          "step_ids": [
+            "exe-0019-a1-s1",
+            "exe-0042-a1-s1"
+          ],
+          "error_types": [
+            "network_error",
+            "no_informado"
+          ]
+        },
+        "recommendation": "Revisar los fallos de 'crm.lookup_contact' en su contexto (tipo de error y momento). La muestra es pequeña: la tasa puede variar con más datos."
+      },
+      {
+        "id": "incomplete_records:failures_without_error_info",
+        "rule": "incomplete_records",
+        "title": "3 registros fallidos sin tipo de error informado",
+        "severity": "baja",
+        "severity_reason": "baja: el fallo se cuenta, pero no puede clasificarse por tipo",
+        "metric": {
+          "name": "registros fallidos sin error / registros fallidos (3 niveles)",
+          "numerator": 3,
+          "denominator": 28,
+          "value": 0.1071,
+          "denominator_definition": "registros con status failed/timed_out sumando los tres niveles (executions + attempts + steps); un mismo fallo puede figurar en varios niveles, por eso el desglose by_level",
+          "by_level": {
+            "execution": {
+              "numerator": 1,
+              "denominator": 6
+            },
+            "attempt": {
+              "numerator": 1,
+              "denominator": 11
+            },
+            "step": {
+              "numerator": 1,
+              "denominator": 11
+            }
+          }
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0042"
+          ],
+          "attempt_ids": [
+            "exe-0042-a1"
+          ],
+          "step_ids": [
+            "exe-0042-a1-s1"
+          ],
+          "by_level": {
+            "attempt": 1,
+            "execution": 1,
+            "step": 1
+          }
+        },
+        "recommendation": "Pedir al sistema de origen que informe al menos el tipo de error en los eventos de cierre fallidos."
+      },
+      {
+        "id": "incomplete_records:llm_calls_without_cost_data",
+        "rule": "incomplete_records",
+        "title": "6 llamadas llm sin datos suficientes para estimar costo",
+        "severity": "baja",
+        "severity_reason": "baja: reduce la cobertura del costo estimado; el costo calculable es una cota inferior",
+        "metric": {
+          "name": "llamadas llm con datos faltantes / llamadas llm",
+          "numerator": 6,
+          "denominator": 48,
+          "value": 0.125,
+          "denominator_definition": "steps llm_call observados",
+          "by_reason": {
+            "missing_model": 2,
+            "missing_provider": 1,
+            "missing_usage": 5,
+            "partial_usage": 1
+          }
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0007",
+            "exe-0016",
+            "exe-0037",
+            "exe-0038"
+          ],
+          "attempt_ids": [
+            "exe-0007-a1",
+            "exe-0016-a1",
+            "exe-0016-a2",
+            "exe-0016-a3",
+            "exe-0037-a1",
+            "exe-0038-a1"
+          ],
+          "step_ids": [
+            "exe-0007-a1-s1",
+            "exe-0016-a1-s1",
+            "exe-0016-a2-s1",
+            "exe-0016-a3-s1",
+            "exe-0037-a1-s1",
+            "exe-0038-a1-s2"
+          ]
+        },
+        "recommendation": "Verificar que el sistema de origen informe proveedor, modelo y tokens de entrada y salida; si el proveedor no reporta usage en llamadas fallidas, documentarlo para interpretar la cobertura."
+      },
+      {
+        "id": "retries_recovered:all",
+        "rule": "retries_recovered",
+        "title": "2 ejecuciones necesitaron reintentos para completarse",
+        "severity": "baja",
+        "severity_reason": "baja: el resultado final fue exitoso; el costo es latencia y consumo adicional",
+        "metric": {
+          "name": "ejecuciones exitosas con más de un intento / ejecuciones",
+          "numerator": 2,
+          "denominator": 42,
+          "value": 0.0476,
+          "denominator_definition": "todas las ejecuciones observadas (incluye las sin cierre y las sin reintentos)"
+        },
+        "evidence": {
+          "execution_ids": [
+            "exe-0007",
+            "exe-0019"
+          ],
+          "attempt_ids": [
+            "exe-0007-a1",
+            "exe-0007-a2",
+            "exe-0019-a1",
+            "exe-0019-a2"
+          ],
+          "details": [
+            {
+              "execution_id": "exe-0007",
+              "final_status": "succeeded",
+              "attempts": [
+                {
+                  "attempt_id": "exe-0007-a1",
+                  "attempt_number": 1,
+                  "status": "failed",
+                  "error_type": "rate_limit",
+                  "error_code": "429"
+                },
+                {
+                  "attempt_id": "exe-0007-a2",
+                  "attempt_number": 2,
+                  "status": "succeeded",
+                  "error_type": null,
+                  "error_code": null
+                }
+              ]
+            },
+            {
+              "execution_id": "exe-0019",
+              "final_status": "succeeded",
+              "attempts": [
+                {
+                  "attempt_id": "exe-0019-a1",
+                  "attempt_number": 1,
+                  "status": "failed",
+                  "error_type": "network_error",
+                  "error_code": "ECONNRESET"
+                },
+                {
+                  "attempt_id": "exe-0019-a2",
+                  "attempt_number": 2,
+                  "status": "succeeded",
+                  "error_type": null,
+                  "error_code": null
+                }
+              ]
+            }
+          ]
+        },
+        "recommendation": "Los reintentos recuperaron estas ejecuciones. Conviene seguir su frecuencia por tipo de error: un aumento puede anticipar fallos definitivos."
+      }
+    ]
+  },
+  "data_quality": {
+    "integrity_checks": {
+      "executions_without_start": 0,
+      "executions_without_end": 1,
+      "attempts_without_end": 1,
+      "steps_without_end": 1,
+      "end_before_start": 0,
+      "duplicate_attempt_number": 0,
+      "retry_of_unknown_attempt": 0
+    },
+    "conflicts_distinct": 0,
+    "input_errors_distinct": 0,
+    "redacted_fields": 0
+  }
+}

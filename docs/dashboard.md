@@ -1,4 +1,4 @@
-# Dashboard de observabilidad (Etapa 3)
+# Dashboard de observabilidad
 
 Es un dashboard Streamlit **local y de sólo lectura** sobre los resultados del motor de auditoría.
 No agrega métricas ni reglas: todo valor numérico sale de `auditor.report.build_report`, el mismo
