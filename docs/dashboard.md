@@ -61,15 +61,20 @@ uv run --extra dashboard streamlit run --server.address 127.0.0.1 --browser.gath
 
 | Vista | Contenido | Qué no hace |
 |---|---|---|
-| Estado operativo | ejecuciones por status (todas las categorías, con tabla y barra), tasa de éxito con numerador y denominador, sin cierre separado de fallidas, retries recuperados y agotados, latencia con `n` por grupo y advertencias de datos faltantes y muestras chicas | no cuenta `sin_cierre` como fallo ni publica percentiles con muestra insuficiente |
-| Incidentes y hallazgos | los 11 incidentes deduplicados (por tipo/código, por herramienta o modelo, y detalle), y los hallazgos con regla, métrica, denominador, severidad, recomendación e IDs de evidencia | no presenta correlaciones como causas; las recomendaciones son textos fijos por regla |
-| Tokens y costos | tokens conocidos (cota inferior), **costo SIMULADO** calculable, cobertura 42/48, motivos (suman 9) y una fila por cada una de las 6 llamadas no calculables, desglose por proveedor/modelo y por resultado del attempt | no muestra un faltante como 0, no presenta el costo como factura ni como total completo |
+| Estado operativo | ejecuciones por status (todas las categorías, con tabla y barra), tasa de éxito con numerador y denominador, sin cierre separado de fallidas, retries recuperados y agotados, latencia con `n` por grupo, y un resumen compacto de calidad de datos (conteo por categoría) con las advertencias completas en un expander | no cuenta `sin_cierre` como fallo ni publica percentiles con muestra insuficiente |
+| Incidentes y hallazgos | los 11 incidentes deduplicados (por tipo/código, por herramienta o modelo, y detalle), y los hallazgos ordenados alta → media → baja con filtro por severidad, cada uno en un expander (el primero abierto) con regla, métrica, denominador, severidad, recomendación y botones a cada ejecución de la evidencia | no presenta correlaciones como causas; las recomendaciones son textos fijos por regla |
+| Tokens y costos | tokens conocidos (cota inferior), **costo SIMULADO** calculable (tarjeta redondeada `USD 0,3913`; valor exacto `0.3912614` en el detalle), cobertura 42/48, motivos (suman 9) y una fila por cada una de las 6 llamadas no calculables, desglose por proveedor/modelo y por resultado del attempt | no muestra un faltante como 0, no presenta el costo como factura ni como total completo |
 | Execution Explorer | selector, accesos a `exe-0007` (429 y recuperación), `exe-0016` (retries agotados) y `exe-0031` (consumo elevado), cadena `retry_of`, attempts, steps con tokens y costo, eventos cronológicos con `+ms` desde el inicio, e incidentes y hallazgos asociados | no completa eventos, estados ni timestamps ausentes; sin inicio observado, el `+ms` queda `n/d` |
 
 Convenciones de presentación:
 
 - `n/d` significa que el sistema de origen no reportó el dato; nunca es 0.
 - `(desconocido)` significa que no se informó proveedor o modelo.
+- Una suma de tokens 0 en un grupo sin usage reportado significa *sin dato*, no consumo cero.
+- Las columnas completamente enteras son numéricas (ordenan como números); las que tienen
+  faltantes son texto para poder mostrar `n/d`.
+- Tablas anchas: columnas de identificador fijadas al desplazarse y columnas de texto largo
+  más anchas; ninguna columna se elimina. El modo pantalla completa de cada tabla muestra todo.
 - Los mensajes de error que se muestran son los ya sanitizados en la ingesta. Nunca se muestran
   `metadata` ni payloads.
 
@@ -96,7 +101,11 @@ no está instalado.
 - El motor recalcula el reporte al abrir el dashboard y cuando cambia la base. Es instantáneo con
   42 ejecuciones; con volúmenes grandes convendría leer un reporte JSON pregenerado.
 - Las tablas muestran valores como texto, para poder mostrar `n/d` sin convertir faltantes en 0.
-  El ordenamiento por columna numérica es lexicográfico.
+  Las columnas con algún faltante siguen ordenando lexicográficamente (Streamlit no permite
+  mostrar un nulo numérico como `n/d`).
+- Los títulos de hallazgo vienen del motor y conservan su redacción (p. ej. "1 ejecuciones
+  sin cierre observado"); corregirlos cambiaría el reporte JSON/Markdown de la Etapa 2.
+- La tarjeta de costo usa coma decimal (`USD 0,3913`); el resto de las cifras usa punto.
 - Los casos destacados son una guía del dataset sintético (lista fija). Sólo aparecen si existen
   en la base, y un test verifica que su descripción coincide con el motor.
 - Las advertencias `Pandas4Warning` de los tests vienen del propio Streamlit con pandas 3.1; no

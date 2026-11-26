@@ -93,6 +93,19 @@ def test_views_show_engine_values_with_denominators(data) -> None:
     assert any("sin cierre" in w for w in D.warnings(report))
 
 
+def test_presentation_helpers_keep_engine_values(data) -> None:
+    items = D.warning_items(data.report)
+    assert len(items) == len(D.warnings(data.report)) == 8
+    assert sum(n for _, n in D.warning_summary(items)) == 8
+    texts = "\n".join(D.warnings(data.report))
+    assert "1 ejecución sin cierre observado: queda fuera" in texts
+    assert "5 llamadas LLM sin uso reportado y 1 llamada con uso parcial" in texts
+    assert D.cost_label("0.3912614", "USD") == "USD 0,3913"
+    assert D.cost_label(None, "USD") == D.MISSING
+    by_sev = D.findings_by_severity(data.report)
+    assert sorted(f["id"] for f in by_sev) == sorted(f["id"] for f in D.findings(data.report))
+
+
 def test_missing_values_are_shown_as_nd_not_zero(data) -> None:
     co = D.cost_overview(data.report)
     unknown = [m for m in co["by_provider_model"] if m["model"] == "(desconocido)"]
@@ -208,12 +221,23 @@ def test_each_view_renders_the_exact_engine_figures(main_db: Path, monkeypatch) 
     assert report["reliability"]["errors"]["incidents"] == 11
     assert len(report["findings"]["items"]) == 10
     assert {"Incidentes deduplicados: 11", "Hallazgos (10)"} <= subheaders
+    # Un expander por hallazgo, alta → media → baja, sólo el primero abierto.
+    findings = [e for e in at.expander if " — " in e.label]
+    assert len(findings) == 10
+    order = [D.SEVERITY_ORDER.index(f["severity"]) for f in D.findings_by_severity(report)]
+    assert order == sorted(order) and findings[0].label.startswith("🔴 ALTA")
+    at.multiselect(key="severity_filter").set_value(["baja"]).run()
+    assert len([e for e in at.expander if " — " in e.label]) == 3
+    at.multiselect(key="severity_filter").set_value(list(D.SEVERITY_ORDER)).run()
 
     metrics, subheaders = show("Tokens y costos")
     known = report["tokens"]["known"]
     assert metrics["Tokens de entrada conocidos"] == D.fmt(known["input_tokens"])
     assert metrics["Tokens de salida conocidos"] == D.fmt(known["output_tokens"])
-    assert metrics["Costo simulado calculable (USD)"] == cost["known_cost"] == "0.3912614"
+    # Tarjeta redondeada sólo para lectura; el valor exacto del motor sigue visible.
+    assert cost["known_cost"] == "0.3912614"
+    assert metrics["Costo SIMULADO calculable"] == "USD 0,3913"
+    assert any("0.3912614 USD" in c.value for c in at.caption)
     assert metrics["Cobertura del cálculo"] == "87.5%"
     assert "Llamadas sin costo calculable: 6" in subheaders
 
@@ -235,6 +259,12 @@ def test_finding_button_opens_execution_in_explorer(main_db: Path, monkeypatch) 
     assert at.session_state["section"] == "Execution Explorer"
     assert at.selectbox(key="execution_id").value == "exe-0016"
     assert any("retries_exhausted:all" in m.value for m in at.markdown)
+
+    # También desde un hallazgo que empieza contraído (severidad baja).
+    at.sidebar.radio[0].set_value("Incidentes y hallazgos").run()
+    at.button(key="open:retries_recovered:all:exe-0007").click().run()
+    assert at.session_state["section"] == "Execution Explorer"
+    assert at.selectbox(key="execution_id").value == "exe-0007"
 
 
 def test_app_without_database_explains_preparation(tmp_path: Path, monkeypatch) -> None:

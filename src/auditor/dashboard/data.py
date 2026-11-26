@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -113,17 +114,56 @@ def status_overview(report: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def warnings(report: dict[str, Any]) -> list[str]:
-    """Advertencias de datos faltantes y muestras chicas, derivadas del reporte."""
-    out: list[str] = []
+def plural(n: int, singular: str, plural_form: str) -> str:
+    """'1 ejecución', '2 ejecuciones'."""
+    return f"{n} {singular if n == 1 else plural_form}"
+
+
+def cost_label(value: str | None, currency: str, places: int = 4) -> str:
+    """Importe redondeado sólo para lectura ('USD 0,3913'); el valor exacto no se modifica."""
+    if value is None:
+        return MISSING
+    rounded = Decimal(value).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
+    return f"{currency} {str(rounded).replace('.', ',')}"
+
+
+# Categorías de advertencias, en el orden en que se resumen.
+INCOMPLETE = "registros incompletos"
+SMALL_SAMPLE = "muestra insuficiente"
+PARTIAL_USAGE = "uso de tokens incompleto"
+PARTIAL_COST = "costo parcial"
+NOT_EVALUATED = "regla no evaluada"
+
+_INTEGRITY_NOUNS = {
+    "executions_without_end": ("ejecución", "ejecuciones"),
+    "attempts_without_end": ("attempt", "attempts"),
+    "steps_without_end": ("step", "steps"),
+}
+
+
+def warning_items(report: dict[str, Any]) -> list[dict[str, str]]:
+    """Advertencias de datos faltantes y muestras chicas, derivadas del reporte, con categoría."""
+    out: list[dict[str, str]] = []
+
+    def add(category: str, text: str) -> None:
+        out.append({"categoria": category, "texto": text})
+
     ex = report["reliability"]["executions"]
-    if ex["by_status"]["sin_cierre"]:
-        out.append(
-            f"{ex['by_status']['sin_cierre']} ejecuciones sin cierre observado: quedan fuera de "
-            "la tasa de éxito y de la latencia (no se cuentan como fallidas)."
+    if n := ex["by_status"]["sin_cierre"]:
+        add(
+            INCOMPLETE,
+            f"{plural(n, 'ejecución', 'ejecuciones')} sin cierre observado: "
+            f"{'queda' if n == 1 else 'quedan'} fuera de la tasa de éxito y de la latencia "
+            "(no se cuenta como fallo).",
         )
-    if ex["without_start"]:
-        out.append(f"{ex['without_start']} ejecuciones sin inicio observado: sin latencia.")
+    if n := ex["without_start"]:
+        executions = plural(n, "ejecución", "ejecuciones")
+        add(INCOMPLETE, f"{executions} sin inicio observado: sin latencia.")
+    for check, count in report["data_quality"]["integrity_checks"].items():
+        if count:
+            nouns = _INTEGRITY_NOUNS.get(check)
+            what = f"{plural(count, *nouns)} sin evento de cierre" if nouns else str(count)
+            add(INCOMPLETE, f"Chequeo de integridad `{check}`: {what}.")
     lat = report["latency"]["executions"]
     for name, key in (
         ("todas", "all"),
@@ -132,24 +172,36 @@ def warnings(report: dict[str, Any]) -> list[str]:
     ):
         for note in ("p50_nota", "p95_nota"):
             if note in lat[key]:
-                out.append(f"Latencia ({name}): {note[:3]} no publicado, {lat[key][note]}.")
-    for rule in report["findings"]["not_evaluated"]:
-        out.append(f"Regla no evaluada: {rule}.")
+                add(SMALL_SAMPLE, f"Latencia ({name}): {note[:3]} no publicado, {lat[key][note]}.")
     calls = report["tokens"]["llm_calls"]
     if calls["with_partial_usage"] or calls["without_usage"]:
-        out.append(
-            f"{calls['without_usage']} llamadas llm sin usage y {calls['with_partial_usage']} "
-            "con usage parcial: los tokens conocidos son una cota inferior."
+        add(
+            PARTIAL_USAGE,
+            f"{plural(calls['without_usage'], 'llamada LLM', 'llamadas LLM')} sin uso reportado y "
+            f"{plural(calls['with_partial_usage'], 'llamada', 'llamadas')} con uso parcial: "
+            "los tokens conocidos son una cota inferior.",
         )
     cov = report["cost"]["coverage"]
     if cov["not_costed"]:
-        out.append(
-            f"Costo calculable para {rate_label(cov['calls'])} llamadas llm: es un total parcial."
+        add(
+            PARTIAL_COST,
+            f"Costo calculable para {rate_label(cov['calls'])} de las llamadas LLM: "
+            "es un total parcial.",
         )
-    for check, count in report["data_quality"]["integrity_checks"].items():
-        if count:
-            out.append(f"Chequeo de integridad '{check}': {count}.")
+    for rule in report["findings"]["not_evaluated"]:
+        add(NOT_EVALUATED, f"Regla no evaluada: {rule}.")
     return out
+
+
+def warnings(report: dict[str, Any]) -> list[str]:
+    return [w["texto"] for w in warning_items(report)]
+
+
+def warning_summary(items: list[dict[str, str]]) -> list[tuple[str, int]]:
+    counts: dict[str, int] = defaultdict(int)
+    for w in items:
+        counts[w["categoria"]] += 1
+    return list(counts.items())
 
 
 # --- 2. incidentes y hallazgos ------------------------------------------------------------
@@ -196,8 +248,16 @@ def incidents_by_component(report: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+SEVERITY_ORDER = ("alta", "media", "baja")
+
+
 def findings(report: dict[str, Any]) -> list[dict[str, Any]]:
     return report["findings"]["items"]
+
+
+def findings_by_severity(report: dict[str, Any]) -> list[dict[str, Any]]:
+    """Los mismos hallazgos del motor, alta → media → baja (orden estable dentro de cada nivel)."""
+    return sorted(findings(report), key=lambda f: SEVERITY_ORDER.index(f["severity"]))
 
 
 def evidence_ids(finding: dict[str, Any]) -> dict[str, list[str]]:

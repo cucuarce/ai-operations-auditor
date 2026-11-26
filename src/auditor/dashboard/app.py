@@ -44,8 +44,23 @@ def _load(db: str, prices: str, db_mtime: float, prices_mtime: float) -> D.Dashb
     return D.load(db, prices)
 
 
-def _table(rows: list[dict], **kwargs) -> None:
-    st.dataframe(D.display(rows), hide_index=True, width="stretch", **kwargs)
+def _frame(rows: list[dict]) -> pd.DataFrame:
+    """Columnas completamente enteras quedan numéricas (ordenan como números); el resto pasa a
+    texto con `D.fmt`, para que un faltante se vea como "n/d" y nunca como 0."""
+    frame = pd.DataFrame(rows)
+    for col in frame.columns:
+        values = [r[col] for r in rows]
+        if not all(isinstance(v, int) and not isinstance(v, bool) for v in values):
+            frame[col] = [D.fmt(v) for v in values]
+    return frame
+
+
+def _table(rows: list[dict], wide: tuple[str, ...] = (), pin: tuple[str, ...] = ()) -> None:
+    """Tabla a todo el ancho. `wide`: columnas de texto largo; `pin`: columnas fijas al
+    desplazarse horizontalmente. Ninguna columna se elimina."""
+    config = {c: st.column_config.Column(width="large") for c in wide}
+    config |= {c: st.column_config.Column(pinned=True) for c in pin}
+    st.dataframe(_frame(rows), hide_index=True, width="stretch", column_config=config)
 
 
 def _open_execution(execution_id: str) -> None:
@@ -67,9 +82,10 @@ def view_status(data: D.DashboardData) -> None:
     c2.metric("Tasa de éxito", D.rate_label(rate).split(" ")[0], border=True)
     c2.caption(f"{rate['numerator']}/{rate['denominator']}: {rate['denominator_definition']}")
     c3.metric("Retries recuperados", D.fmt(ov["recovered_by_retry"]), border=True)
-    c3.caption(f"de {ov['with_retries']} ejecuciones con reintentos")
+    with_retries = D.plural(ov["with_retries"], "ejecución", "ejecuciones")
+    c3.caption(f"de {with_retries} con reintentos")
     c4.metric("Retries agotados", D.fmt(ov["failed_after_retries"]), border=True)
-    c4.caption(f"de {ov['with_retries']} ejecuciones con reintentos")
+    c4.caption(f"de {with_retries} con reintentos")
 
     left, right = st.columns([1, 1])
     with left:
@@ -91,9 +107,19 @@ def view_status(data: D.DashboardData) -> None:
         f"{exc['without_start']} sin inicio. {ov['latency_method']}"
     )
 
-    st.subheader("Advertencias de datos")
-    for warning in D.warnings(data.report):
-        st.warning(warning)
+    st.subheader("Calidad de datos")
+    items = D.warning_items(data.report)
+    if not items:
+        st.success("Sin advertencias de calidad de datos.")
+        return
+    st.info(
+        f"**{D.plural(len(items), 'advertencia', 'advertencias')}** · "
+        + " · ".join(f"{cat}: {n}" for cat, n in D.warning_summary(items))
+        + "  \nLos registros incompletos son datos faltantes, no fallos confirmados."
+    )
+    with st.expander(f"Ver las {len(items)} advertencias completas"):
+        for w in items:
+            st.warning(f"**{w['categoria']}** — {w['texto']}")
 
 
 # --- 2. incidentes y hallazgos ------------------------------------------------------------
@@ -103,7 +129,7 @@ def view_findings(data: D.DashboardData) -> None:
     report = data.report
     errors = report["reliability"]["errors"]
     st.header("Incidentes y hallazgos")
-    st.info(
+    st.caption(
         "Los hallazgos describen patrones observados y su evidencia; **no demuestran causas**. "
         "Las recomendaciones son textos fijos por regla (sin LLM) y no se ejecuta ninguna acción."
     )
@@ -141,18 +167,28 @@ def view_findings(data: D.DashboardData) -> None:
         ]
     )
 
-    items = D.findings(report)
+    items = D.findings_by_severity(report)
     st.subheader(f"Hallazgos ({len(items)})")
-    criteria = report["findings"]["severity_criteria"]
-    st.caption(" · ".join(f"**{k}**: {v}" for k, v in criteria.items()))
+    with st.expander("Criterios de severidad"):
+        criteria = report["findings"]["severity_criteria"]
+        st.markdown("\n".join(f"- **{k}**: {v}" for k, v in criteria.items()))
     for note in report["findings"]["not_evaluated"]:
         st.warning(f"Regla no evaluada: {note}")
-    for f in items:
-        with st.container(border=True):
-            m = f["metric"]
-            st.markdown(f"#### {SEVERITY_LABEL[f['severity']]} · {f['title']}")
+    selected = st.multiselect(
+        "Severidad", D.SEVERITY_ORDER, default=D.SEVERITY_ORDER, key="severity_filter"
+    )
+    visible = [f for f in items if f["severity"] in selected]
+    st.caption(f"Mostrando {len(visible)} de {len(items)} hallazgos, de mayor a menor severidad.")
+    for n, f in enumerate(visible):
+        m = f["metric"]
+        value = "n/d" if m["value"] is None else f"{m['value']:.1%}"
+        label = (
+            f"{SEVERITY_LABEL[f['severity']]} · {f['title']} — "
+            f"{m['numerator']}/{m['denominator']} ({value})"
+        )
+        # Los botones dentro de un expander contraído existen igual: la navegación funciona.
+        with st.expander(label, expanded=n == 0):
             st.markdown(f"Regla: `{f['id']}`")
-            value = "n/d" if m["value"] is None else f"{m['value']:.1%}"
             st.markdown(
                 f"**Métrica:** {m['name']} = **{m['numerator']}/{m['denominator']}** ({value})  \n"
                 f"**Denominador:** {m['denominator_definition']}"
@@ -196,17 +232,20 @@ def view_costs(data: D.DashboardData) -> None:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Tokens de entrada conocidos", D.fmt(known["input_tokens"]), border=True)
     c2.metric("Tokens de salida conocidos", D.fmt(known["output_tokens"]), border=True)
+    exact = f"{co['known_cost']} {co['currency']}" if co["known_cost"] else D.MISSING
     c3.metric(
-        f"Costo {co['basis']} calculable ({co['currency']})",
-        co["known_cost"] or D.MISSING,
+        f"Costo {co['basis'].upper()} calculable",
+        D.cost_label(co["known_cost"], co["currency"]),
+        help=f"Valor exacto: {exact}. Redondeado a 4 decimales sólo para lectura.",
         border=True,
     )
     c4.metric("Cobertura del cálculo", D.rate_label(cov).split(" ")[0], border=True)
     c1.caption(
-        f"{calls['with_full_usage']} llamadas con usage completo, {calls['with_partial_usage']} "
-        f"parcial, {calls['without_usage']} sin usage: cota inferior."
+        f"{D.plural(calls['with_full_usage'], 'llamada', 'llamadas')} con uso completo, "
+        f"{calls['with_partial_usage']} con uso parcial y {calls['without_usage']} sin uso: "
+        "cota inferior."
     )
-    c3.caption(co["interpretation"])
+    c3.caption(f"Exacto: `{exact}`. {co['interpretation']}")
     c4.caption(f"{cov['numerator']}/{cov['denominator']}: {cov['denominator_definition']}")
 
     st.subheader(f"Llamadas sin costo calculable: {co['not_costed_calls']}")
@@ -215,14 +254,17 @@ def view_costs(data: D.DashboardData) -> None:
         f"suman {sum(r['llamadas'] for r in co['reasons'])} sobre {co['not_costed_calls']} "
         "llamadas únicas. Estas llamadas no se suman como 0."
     )
-    left, right = st.columns([2, 3])
-    with left:
-        _table(co["reasons"])
-    with right:
-        _table(co["not_costed_list"])
+    _table(co["reasons"], wide=("descripción",))
+    _table(co["not_costed_list"], wide=("motivos",), pin=("step_id",))
 
+    zero_note = (
+        "Los tokens son sumas de lo **reportado**: en un grupo con `con usage` = 0 (sin "
+        "telemetría) la suma 0 significa *sin dato*, no consumo real cero."
+    )
     st.subheader("Por proveedor y modelo")
-    st.caption("`(desconocido)` = no informado en los eventos. `n/d` = sin dato, no cero.")
+    st.caption(
+        "`(desconocido)` = no informado en los eventos. `n/d` = sin dato, no cero. " + zero_note
+    )
     _table(
         [
             {
@@ -240,7 +282,7 @@ def view_costs(data: D.DashboardData) -> None:
         ]
     )
     st.subheader("Por resultado del attempt")
-    st.caption("Incluye los tokens de attempts fallidos (también los de retries).")
+    st.caption("Incluye los tokens de attempts fallidos (también los de retries). " + zero_note)
     _table(
         [
             {
@@ -285,7 +327,7 @@ def view_explorer(data: D.DashboardData) -> None:
     detail = D.execution_detail(data, execution_id)
     ex = detail["execution"]
 
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3 = st.columns(3)
     c1.metric("Status", ex["status"] or "sin cierre", border=True)
     c2.metric(
         "Latencia",
@@ -293,7 +335,11 @@ def view_explorer(data: D.DashboardData) -> None:
         border=True,
     )
     c3.metric("Attempts", len(detail["attempts"]), border=True)
-    c4.metric("Agente / workflow", ex["agent_id"] or ex["workflow_id"] or D.MISSING, border=True)
+    # Identificadores completos fuera de las tarjetas, para que no se corten.
+    st.markdown(
+        f"**Agente:** `{D.fmt(ex['agent_id'])}` · **Workflow:** `{D.fmt(ex['workflow_id'])}`  \n"
+        f"**Inicio:** `{D.fmt(ex['start_time'])}` · **Fin:** `{D.fmt(ex['end_time'])}`"
+    )
     if ex["status"] is None:
         st.warning("Sin cierre observado: no se asigna status ni latencia.")
 
@@ -317,7 +363,8 @@ def view_explorer(data: D.DashboardData) -> None:
                 )
             }
             for a in detail["attempts"]
-        ]
+        ],
+        pin=("attempt_id",),
     )
 
     st.subheader("Steps")
@@ -339,7 +386,9 @@ def view_explorer(data: D.DashboardData) -> None:
                 "sin costo por": ", ".join(s["not_costed_reasons"]) or None,
             }
             for s in detail["steps"]
-        ]
+        ],
+        wide=("sin costo por",),
+        pin=("step_id",),
     )
     st.caption("`n/d` = dato no reportado por el sistema de origen (no es 0).")
 
@@ -359,8 +408,11 @@ def view_explorer(data: D.DashboardData) -> None:
                 "output_tokens": e["output_tokens"],
             }
             for e in detail["events"]
-        ]
+        ],
+        wide=("mensaje (sanitizado)",),
+        pin=("ts",),
     )
+    st.caption("Tablas anchas: desplazar horizontalmente o usar pantalla completa (⛶).")
 
     left, right = st.columns(2)
     with left:
